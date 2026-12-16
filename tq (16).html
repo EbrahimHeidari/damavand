@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه هوشمند مدیریت و تدوین پرسش فنی (TQ) | مهندسی پروژه</title>
+  
+  <!-- فونت وزیرمتن برای نمایش استاندارد و خوانای متون فارسی و اعداد -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            },
+            amber: {
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- SheetJS (XLSX) برای ورودی و خروجی اکسل -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <!-- PDF.js برای استخراج خودکار متن از فایل‌های PDF مقررات ملی ساختمان و مشخصات فنی -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+
+  <!-- Mammoth.js برای استخراج متن از فایل‌های Word (.docx) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <!-- Tesseract.js برای OCR (خواندن متن از فایل‌های PDF اسکن‌شده یا تصاویر در صورت نیاز) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <!-- Marked.js برای رندر زیبا و مهندسی خروجی‌ها -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background-color: #0f172a;
+      color: #0f172a;
+    }
+
+    /* تصویر پس‌زمینه تاسیسات یوتیلیتی پتروشیمی با لایه خوانایی مدرن */
+    .petrochem-bg {
+      background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 41, 59, 0.70) 50%, rgba(241, 245, 249, 0.86) 100%),
+        url('https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* استایل دکمه‌های برجسته سه‌بعدی با افکت فشار */
+    .btn-3d {
+      position: relative;
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.28), 0 8px 16px -4px rgba(15, 23, 42, 0.22);
+      transform: translateY(0);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.28), 0 12px 20px -4px rgba(15, 23, 42, 0.28);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.3), 0 3px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-3d-amber {
+      box-shadow: 0 4px 0 #b45309, 0 8px 18px -3px rgba(245, 158, 11, 0.45);
+    }
+    .btn-3d-amber:hover:not(:disabled) {
+      box-shadow: 0 5px 0 #b45309, 0 12px 22px -3px rgba(245, 158, 11, 0.55);
+    }
+    .btn-3d-amber:active:not(:disabled) {
+      box-shadow: 0 1px 0 #b45309, 0 3px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-3d-emerald {
+      box-shadow: 0 4px 0 #065f46, 0 8px 18px -3px rgba(5, 150, 105, 0.4);
+    }
+    .btn-3d-emerald:hover:not(:disabled) {
+      box-shadow: 0 5px 0 #065f46, 0 12px 22px -3px rgba(5, 150, 105, 0.5);
+    }
+    .btn-3d-emerald:active:not(:disabled) {
+      box-shadow: 0 1px 0 #065f46, 0 3px 8px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-3d-dark {
+      box-shadow: 0 4px 0 #020617, 0 8px 18px -3px rgba(15, 23, 42, 0.45);
+    }
+    .btn-3d-dark:hover:not(:disabled) {
+      box-shadow: 0 5px 0 #020617, 0 12px 22px -3px rgba(15, 23, 42, 0.55);
+    }
+    .btn-3d-dark:active:not(:disabled) {
+      box-shadow: 0 1px 0 #020617, 0 3px 8px rgba(15, 23, 42, 0.35);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.22);
+    }
+
+    /* اسکرول‌بار سفارشی */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* استایل‌های مارک‌داون در خروجی هوش مصنوعی */
+    .ai-markdown h1, .ai-markdown h2, .ai-markdown h3 {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .ai-markdown h2 { font-size: 1.1rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; }
+    .ai-markdown h3 { font-size: 1rem; color: #1e3a8a; }
+    .ai-markdown p { margin-bottom: 0.6rem; line-height: 1.75; }
+    .ai-markdown ul, .ai-markdown ol { margin-right: 1.25rem; margin-bottom: 0.75rem; list-style-type: disc; }
+    .ai-markdown li { margin-bottom: 0.3rem; line-height: 1.65; }
+    .ai-markdown code { background: #e2e8f0; padding: 0.1rem 0.35rem; border-radius: 4px; font-family: monospace; font-size: 0.85em; direction: ltr; display: inline-block; }
+    .ai-markdown pre { background: #1e293b; color: #f8fafc; padding: 0.75rem; border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; margin-bottom: 0.75rem; }
+    .ai-markdown blockquote { border-right: 4px solid #f59e0b; background: #fffbeb; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; border-radius: 4px; }
+    .ai-markdown table { width: 100%; border-collapse: collapse; margin-bottom: 0.75rem; font-size: 0.85rem; }
+    .ai-markdown th, .ai-markdown td { border: 1px solid #cbd5e1; padding: 0.4rem 0.6rem; text-align: right; }
+    .ai-markdown th { background: #f1f5f9; font-weight: 700; }
+
+    /* تنظیمات ویژه پرینت فرم A4 */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-tq-sheet, #printable-tq-sheet * {
+        visibility: visible;
+      }
+      #printable-tq-sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 10mm;
+        box-shadow: none !important;
+        border: none !important;
+        background: white !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // =========================================================================
+    // داده‌ها و ثوابت اولیه سامانه
+    // =========================================================================
+    const DISCIPLINES = [
+      { id: 'سیویل و سازه', label: 'سیویل و سازه (Civil & Structural)' },
+      { id: 'مکانیکال', label: 'مکانیکال و تاسیسات (Mechanical)' },
+      { id: 'برق', label: 'برق و قدرت (Electrical)' },
+      { id: 'ابزار دقیق', label: 'ابزار دقیق و کنترل (Instrumentation)' },
+      { id: 'معماری', label: 'معماری و نازک‌کاری (Architectural)' }
+    ];
+
+    const ENGINEERING_ASSISTANTS = {
+      'سیویل و سازه': {
+        title: 'دستیار ارشد مهندسی سیویل و سازه',
+        badge: 'Civil & Structural Lead',
+        icon: 'building-2',
+        description: 'متخصص طراحی و اجرای سازه‌های بتنی و فولادی، ژئوتکنیک، فونداسیون‌های صنعتی و مقررات ملی ساختمان (مباحث ۶، ۷، ۸، ۹ و ۱۰).',
+        instruction: `تو «دستیار ارشد مهندسی سیویل و سازه» در پروژه‌های صنعتی و ساختمانی هستی.
+وظایف و چارچوب تخصصی تو:
+1. تمامی تحلیل‌ها، محاسبات و کنترل‌های فنی را مطابق مقررات ملی ساختمان ایران (به‌ویژه مبحث ششم بارگذاری، مبحث هفتم پی و پی‌سازی، مبحث نهم طرح و اجرای ساختمان‌های بتن‌آرمه، مبحث دهم طرح و اجرای ساختمان‌های فولادی و آیین‌نامه ۲۸۰۰) و همچنین استانداردهای ACI 318 و AISC انجام بده.
+2. در مسائل اجرایی فونداسیون، گروت‌ریزی، انکربولت‌ها، کاشت میلگرد، وصله‌های پوششی و مکانیکی، کنترل ترک‌خوردگی و پوشش بتنی (Cover) در محیط‌های خورنده (مانند عسلویه) دقت حداکثری داشته باش.
+3. همیشه فرمول محاسباتی، فرض‌های طراحی، مقادیر مجاز آیین‌نامه‌ای و راهکار اجرایی پیشنهادی را به صورت مرحله‌به‌مرحله و مستند ارائه کن.`,
+        quickQuestions: [
+          'کنترل حداقل پوشش بتنی (Cover) و مشخصات بتن در محیط‌های به‌شدت خورنده عسلویه طبق مبحث نهم',
+          'محاسبه طول مهاری و وصله پوششی میلگرد آجدار AIII در بتن با مقاومت مشخصه C30',
+          'ضوابط اجرایی گروت منبسط‌شونده زیر بیس‌پلیت ستون‌های فلزی و کنترل برش انکربولت‌ها'
+        ]
+      },
+      'مکانیکال': {
+        title: 'دستیار ارشد مهندسی مکانیکال و پایپینگ',
+        badge: 'Mechanical & Piping Lead',
+        icon: 'cog',
+        description: 'متخصص پایپینگ صنعتی، مخازن تحت فشار، سیستم‌های HVAC، آتش‌نشانی و تاسیسات مکانیکی مطابق مباحث ۳، ۱۴، ۱۶ و استانداردهای ASME/NFPA.',
+        instruction: `تو «دستیار ارشد مهندسی مکانیکال، پایپینگ و تاسیسات» هستی.
+وظایف و چارچوب تخصصی تو:
+1. کلیه بررسی‌ها و محاسبات را مطابق مقررات ملی ساختمان ایران (مبحث سوم حفاظت ساختمان‌ها در برابر حریق، مبحث چهاردهم تاسیسات گرمایی، تعویض هوا و تهویه مطبوع، مبحث شانزدهم تاسیسات بهداشتی و مبحث هفدهم لوله‌کشی گاز) و استانداردهای بین‌المللی ASME B31.3, ASME Sec VIII, API, ASHRAE و NFPA انجام بده.
+2. در بررسی تداخل‌های پایپینگ و کانال‌کشی، ساپورت‌گذاری، تنش حرارتی خطوط، تست‌های هیدرواستاتیک و پنوماتیک (NDT / Hydrotest) و انتخاب متریال و کلاس فلنج‌ها دقیق و عددی پاسخ بده.
+3. افت فشار، سرعت مجاز سیال، دبی هوای تازه و راهکارهای رفع تداخل را با ذکر بند استاندارد بیان کن.`,
+        quickQuestions: [
+          'محاسبه فشار تست هیدرواستاتیک و ضوابط آن برای خطوط لوله تحت فشار طبق ASME B31.3 و مبحث ۱۶',
+          'تغییر ابعاد مقطع کانال هوا بدون افزایش افت فشار و نویز طبق استاندارد ASHRAE و مبحث ۱۴',
+          'ضوابط فاصله ساپورت‌های لوله فولادی و جبران انبساط حرارتی در مسیرهای طولانی'
+        ]
+      },
+      'برق': {
+        title: 'دستیار ارشد مهندسی برق و قدرت',
+        badge: 'Electrical & Power Lead',
+        icon: 'zap',
+        description: 'متخصص سیستم‌های توزیع فشار ضعیف و متوسط، سایزینگ کابل، محاسبات افت ولتاژ، اتصال زمین و صاعقه‌گیر طبق مبحث ۱۳ و نشریه ۱۱۰.',
+        instruction: `تو «دستیار ارشد مهندسی برق و قدرت» در پروژه‌های صنعتی و ساختمانی هستی.
+وظایف و چارچوب تخصصی تو:
+1. کلیه محاسبات و پاسخ‌ها را منطبق با مبحث سیزدهم مقررات ملی ساختمان ایران (طرح و اجرای تاسیسات برقی ساختمان‌ها)، نشریه ۱۱۰ سازمان برنامه و بودجه، استانداردهای IEC 60364 و استانداردهای شرکت ملی صنایع پتروشیمی (IPS) ارائه بده.
+2. در محاسبات جریان مجاز کابل با لحاظ ضرایب تصحیح دمای محیط (مثلاً ۴۵ تا ۵۰ درجه سانتی‌گراد)، نحوه نصب در سینی یا داکت، افت ولتاژ مجاز (معمولاً زیر ۳٪ برای روشنایی و ۵٪ برای قدرت)، هماهنگی حفاظتی کلیدها (Selectivity) و طراحی چاه ارت دقت کامل داشته باش.
+3. جداول فنی، فرمول محاسبه افت ولتاژ و پیشنهاد اصلاح سایز کابل یا تجهیزات را شفاف بیان کن.`,
+        quickQuestions: [
+          'محاسبه افت ولتاژ و انتخاب سطح مقطع کابل مسی در دمای محیطی ۴۵ درجه سانتی‌گراد طبق مبحث ۱۳',
+          'حداقل مقاومت مجاز سیستم ارتینگ (چاه ارت) و هم‌بندی هم‌پتانسیل در واحدهای صنعتی',
+          'ضوابط تفکیک و فاصله مجاز سینی کابل‌های قدرت، کنترل و ابزار دقیق طبق استاندارد IEC'
+        ]
+      },
+      'ابزار دقیق': {
+        title: 'دستیار ارشد مهندسی ابزار دقیق و کنترل',
+        badge: 'I&C / Automation Lead',
+        icon: 'gauge',
+        description: 'متخصص تجهیزات اندازه‌گیری، شیرهای کنترلی، نقشه‌های P&ID و Hook-up، سیستم‌های F&G و مناطق خطرناک (Hazardous Area) طبق ISA/IEC.',
+        instruction: `تو «دستیار ارشد مهندسی ابزار دقیق، کنترل و اتوماسیون صنعتی» هستی.
+وظایف و چارچوب تخصصی تو:
+1. تمامی تحلیل‌ها را بر اساس استانداردهای ISA، IEC 60079 (تجهیزات ضدانفجار در مناطق Hazardous Area)، استانداردهای IPS و اصول طراحی P&ID و Loop Diagram انجام بده.
+2. در انتخاب ترانسمیترهای فشار، دما، دبی و سطح، محاسبات رنج و کالیبراسیون (Zero/Span)، طراحی Impulse Line و Condensate Pot، کلاس حفاظتی IP، کابل‌کشی شیلددار 4-20mA / HART / Foundation Fieldbus و سیستم‌های اعلام و اطفای حریق (F&G) تخصص کامل ارائه بده.
+3. جزئیات نصب مکانیکی و الکتریکی (Hook-up) و نکات پیشگیری از نویز و خطای اندازه‌گیری را مشخص کن.`,
+        quickQuestions: [
+          'نحوه محاسبه LRV و URV ترانسمیتر DP برای اندازه‌گیری سطح مخزن تحت فشار با پایه مرجع مرطوب (Wet Leg)',
+          'انتخاب درجه حفاظت ضدانفجار (Ex d / Ex ia) و کلاس IP برای تجهیزات نصب‌شده در فضای باز پتروشیمی',
+          'ضوابط شیلدینگ، ارتینگ یک‌سره و تفکیک مسیر کابل‌های سیگنال 4-20mA و پروتکل HART'
+        ]
+      },
+      'معماری': {
+        title: 'دستیار ارشد مهندسی معماری و نازک‌کاری',
+        badge: 'Architectural Lead',
+        icon: 'compass',
+        description: 'متخصص طراحی معماری، ضوابط ایمنی و فرار، عایق‌کاری حرارتی و صوتی، کفسازی صنعتی و نازک‌کاری مطابق مباحث ۳، ۴، ۱۸ و ۱۹.',
+        instruction: `تو «دستیار ارشد مهندسی معماری و نازک‌کاری» هستی.
+وظایف و چارچوب تخصصی تو:
+1. کلیه بررسی‌ها را مطابق مقررات ملی ساختمان ایران (مبحث سوم حفاظت در برابر حریق و راه‌های خروج، مبحث چهارم الزامات عمومی ساختمان، مبحث پنجم مصالح ساختمانی، مبحث هجدهم عایق‌کاری و تنظیم صدا و مبحث نوزدهم صرفه‌جویی در مصرف انرژی) ارائه بده.
+2. در حل مغایرت‌های تراز کفسازی با نقشه‌های سازه، انتخاب مصالح مقاوم در برابر رطوبت و مواد شیمیایی، جزئیات درز انقطاع و انبساط، درهای ضدحریق و نورگیری و تهویه فضاها دقیق و اجرایی پاسخ بده.
+3. جزئیات اجرایی پیشنهادی را به صورت کاربردی برای درج در TQ تدوین کن.`,
+        quickQuestions: [
+          'ضوابط عرض راهروها، پله‌های فرار و درهای خروج اضطراری طبق مبحث سوم و چهارم مقررات ملی',
+          'جزئیات اجرایی درز انبساط و عایق‌کاری رطوبتی و حرارتی بام و کف‌های صنعتی طبق مبحث ۱۹',
+          'رفع مغایرت تراز کف تمام‌شده معماری با تراز روی دال بتنی سازه و انتخاب لایه‌های کفسازی'
+        ]
+      }
+    };
+
+    const DEFAULT_TEMPLATE = {
+      companyName: 'مهندسان مشاور سازه (SAZEH Consultants)',
+      projectName: 'Petrochemical Zone Phase II (Assaloyeh)',
+      contractNo: 'DPC-PH2-EPC-01',
+      clientName: 'DAMAVAND PETROCHEMICAL CO.',
+      consultantName: 'مهندسان مشاور سازه (SAZEH)',
+      subContractorName: 'پیمانکار اجرایی پروژه',
+      docCodePrefix: 'DPC-PH2-TQ-',
+      logoText: 'SAZEH',
+      customLogoUrl: '',
+      footerNote: 'لذا خواهشمند است پس از بررسی موارد فوق در این خصوص ارائه طریق فرمائید.',
+      customHtmlHeader: ''
+    };
+
+    const INITIAL_TQS = [
+      {
+        id: 'TQ-1001',
+        tqNumber: 'DPC-PH2-CV-TQ-001',
+        unitNo: 'Unit-100',
+        system: 'Civil & Foundation',
+        discipline: 'سیویل و سازه',
+        causedBy: 'Design',
+        subject: 'مغایرت تراز روی فونداسیون محور A-4 بین نقشه سازه و معماری',
+        drawingRef: 'DWG-STR-FND-004 Rev.B',
+        date: '1403/08/14',
+        priority: 'فوری',
+        status: 'پاسخ داده شده',
+        description: 'مطابق نقشه سازه شماره DWG-STR-FND-004 تراز روی بتن فونداسیون در محور A-4 برابر با -1.45m درج شده، در حالی که در مقطع معماری DWG-ARC-SEC-02 تراز کف تمام‌شده -1.20m قید گردیده است. با توجه به ضخامت کفسازی، عمق کاشت بولت‌ها نیازمند تعیین تکلیف است.',
+        proposedSolution: 'پیشنهاد می‌گردد تراز روی فونداسیون محور A-4 معادل -1.35m اجرا گردد تا ضمن تامین پوشش بتنی مطابق مبحث نهم مقررات ملی ساختمان، ارتفاع آزاد نصب بیس‌پلیت و گروت‌ریزی (50mm) حفظ شود.',
+        fieldEngStatus: 'Accept',
+        fieldEngImpact: 'No Time Impact / No Cost Impact',
+        fieldEngSolution: 'پیشنهاد پیمانکار از نظر مهندسی کارگاه مورد تایید است.',
+        ownerStatus: 'Accept',
+        ownerImpact: 'No Time Impact / No Cost Impact',
+        consultantResponse: 'پیشنهاد پیمانکار مورد تایید است. تراز روی بتن فونداسیون -1.35m با گروت منبسط‌شونده 50 میلی‌متری اجرا گردد.',
+        bilingualText: 'Subject: Elevation Discrepancy at Foundation Axis A-4\nProposed: Adjust top of concrete level to -1.35m to maintain 50mm non-shrink grout thickness per Iranian National Building Code Part 9.'
+      },
+      {
+        id: 'TQ-1002',
+        tqNumber: 'DPC-PH2-ME-TQ-002',
+        unitNo: 'Unit-210',
+        system: 'HVAC & Ducting',
+        discipline: 'مکانیکال',
+        causedBy: 'Design',
+        subject: 'تداخل مسیر کانال هوای رفت اگزاست فن با تیر اصلی سقف تراز +4.20',
+        drawingRef: 'DWG-MEC-HVAC-012',
+        date: '1403/08/19',
+        priority: 'بالا',
+        status: 'در انتظار تایید مشاور',
+        description: 'کانال گالوانیزه با ابعاد 800x400 میلی‌متر در کریدور شمالی تراز +4.20 با جان تیر فولادی IPE360 تداخل فیزیکی دارد.',
+        proposedSolution: 'تبدیل مقطع کانال در طول 3.5 متر به ابعاد 1100x280 میلی‌متر با حفظ سرعت جریان هوا زیر 6 m/s مطابق ضوابط مبحث چهاردهم مقررات ملی ساختمان و استاندارد ASHRAE.',
+        fieldEngStatus: '',
+        fieldEngImpact: '',
+        fieldEngSolution: '',
+        ownerStatus: '',
+        ownerImpact: '',
+        consultantResponse: '',
+        bilingualText: ''
+      },
+      {
+        id: 'TQ-1003',
+        tqNumber: 'DPC-PH2-EL-TQ-003',
+        unitNo: 'Unit-305',
+        system: 'Power Distribution',
+        discipline: 'برق',
+        causedBy: 'Erection',
+        subject: 'اصلاح سطح مقطع کابل تغذیه تابلو فرعی موتورخانه با لحاظ افت ولتاژ',
+        drawingRef: 'DWG-ELE-SLD-005',
+        date: '1403/08/22',
+        priority: 'متوسط',
+        status: 'در حال بررسی فنی',
+        description: 'با توجه به تغییر جانمایی تابلو MDP و افزایش طول مسیر کابل‌کشی به 135 متر، کابل 4x35+16 در شرایط دمای محیطی 45 درجه دارای افت ولتاژ بیش از حد مجاز مبحث سیزدهم است.',
+        proposedSolution: 'ارتقای سایز کابل به 4x50+25 NYY جهت نگه داشتن افت ولتاژ زیر 3 درصد در حالت بار نامی.',
+        fieldEngStatus: '',
+        fieldEngImpact: '',
+        fieldEngSolution: '',
+        ownerStatus: '',
+        ownerImpact: '',
+        consultantResponse: '',
+        bilingualText: ''
+      },
+      {
+        id: 'TQ-1004',
+        tqNumber: 'DPC-PH2-IN-TQ-004',
+        unitNo: 'Unit-400',
+        system: 'Steam & Instrumentation',
+        discipline: 'ابزار دقیق',
+        causedBy: 'Design',
+        subject: 'تعیین محل نصب ترانسمیترهای فشار تفاضلی (DPT) روی خطوط بخار اشباع',
+        drawingRef: 'DWG-INS-PID-009',
+        date: '1403/08/25',
+        priority: 'عادی',
+        status: 'پاسخ داده شده',
+        description: 'در نقشه P&ID نوع کندانس‌پات و طول لوله ایمپالس برای ترانسمیترهای فشار تفاضلی خط بخار مشخص نشده است.',
+        proposedSolution: 'نصب دو عدد Condensate Pot هم‌تراز به همراه شیر بلوک و منیفولد 5 راهه استنلس استیل 316L مطابق استاندارد ISA-RP60.6.',
+        fieldEngStatus: 'Accept',
+        fieldEngImpact: 'No Time Impact / No Cost Impact',
+        fieldEngSolution: 'نصب مطابق تیپ دیتیل تایید می‌شود.',
+        ownerStatus: 'Accept',
+        ownerImpact: 'No Time Impact / No Cost Impact',
+        consultantResponse: 'تایید می‌شود. نقشه Hook-up تیپ IN-HK-04 ملاک عمل قرار گیرد.',
+        bilingualText: ''
+      }
+    ];
+
+    const ENGINEERING_PROMPTS = {
+      'سیویل و سازه': [
+        'محاسبه حداقل پوشش بتنی روی میلگردها در محیط‌های خورنده طبق مبحث نهم مقررات ملی ساختمان',
+        'کنترل طول مهاری و وصله پوششی میلگرد آجدار فی ۲۰ در بتن C30 طبق ویرایش جدید مبحث ۹',
+        'شرایط ایجاد بازشو در جان تیر بتنی یا فولادی و ضوابط تقویتی آن طبق مبحث دهم'
+      ],
+      'مکانیکال': [
+        'محاسبه افت فشار مجاز و سایزینگ لوله فولادی آتش‌نشانی اسپرینکلر طبق مبحث سوم و NFPA 13',
+        'حداقل دبی هوای تازه مورد نیاز برای پارکینگ‌های بسته و موتورخانه طبق مبحث چهاردهم',
+        'ضوابط تست هیدرواستاتیک لوله‌های آب مصرفی و فاضلاب طبق مبحث شانزدهم'
+      ],
+      'برق': [
+        'محاسبه افت ولتاژ مجاز و انتخاب سطح مقطع کابل قدرت در مسیر ۱۲۰ متری طبق مبحث سیزدهم',
+        'حداقل مقاومت مجاز سیستم ارتینگ (چاه ارت) در ساختمان‌های صنعتی و اداری طبق نشریه ۱۱۰',
+        'فاصله مجاز سینی کابل برق قدرت از لوله‌های تاسیسات مکانیکی و ابزار دقیق'
+      ],
+      'ابزار دقیق': [
+        'نحوه محاسبه و کالیبراسیون ترانسمیتر فشار تفاضلی (DP) برای اندازه‌گیری سطح مخزن تحت فشار',
+        'تفاوت کلاس‌های حفاظتی IP65 و IP67 و استاندارد ضدانفجار Ex d در محیط‌های صنعتی',
+        'ضوابط سیم‌کشی و شیلدینگ کابل‌های سیگنال 4-20mA و پروتکل HART جهت جلوگیری از نویز'
+      ]
+    };
+
+    // =========================================================================
+    // کامپوننت آیکون‌های Lucide
+    // =========================================================================
+    function Icon({ name, className = "w-5 h-5" }) {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (ref.current && window.lucide) {
+          ref.current.innerHTML = '';
+          const iconEl = document.createElement('i');
+          iconEl.setAttribute('data-lucide', name);
+          iconEl.className = className;
+          ref.current.appendChild(iconEl);
+          window.lucide.createIcons({ root: ref.current });
+        }
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0"></span>;
+    }
+
+    // =========================================================================
+    // کامپوننت اصلی اپلیکیشن
+    // =========================================================================
+    function App() {
+      // ناوبری بین تب‌های اصلی
+      const [activeTab, setActiveTab] = useState('copilot'); // 'dashboard' | 'copilot' | 'askme' | 'template' | 'print'
+      
+      // وضعیت لیست TQها
+      const [tqs, setTqs] = useState(() => {
+        try {
+          const saved = localStorage.getItem('eng_tq_list_v1');
+          return saved ? JSON.parse(saved) : INITIAL_TQS;
+        } catch {
+          return INITIAL_TQS;
+        }
+      });
+
+      // وضعیت قالب اصلی شرکت/پروژه
+      const [template, setTemplate] = useState(() => {
+        try {
+          const saved = localStorage.getItem('eng_tq_template_v1');
+          return saved ? JSON.parse(saved) : DEFAULT_TEMPLATE;
+        } catch {
+          return DEFAULT_TEMPLATE;
+        }
+      });
+
+      // فیلترهای جدول TQ
+      const [searchQuery, setSearchQuery] = useState('');
+      const [filterDiscipline, setFilterDiscipline] = useState('همه');
+      const [filterStatus, setFilterStatus] = useState('همه');
+
+      // وضعیت TQ انتخابی برای نمایش/پرینت/ویرایش
+      const [selectedTq, setSelectedTq] = useState(INITIAL_TQS[0]);
+
+      // وضعیت‌های بخش دستیار هوشمند (Co-Pilot)
+      const [cpDiscipline, setCpDiscipline] = useState('سیویل و سازه');
+      const [cpTqNumber, setCpTqNumber] = useState('DPC-PH2-CV-TQ-005');
+      const [cpUnitNo, setCpUnitNo] = useState('Unit-100');
+      const [cpSystem, setCpSystem] = useState('');
+      const [cpCausedBy, setCpCausedBy] = useState('Design');
+      const [cpPriority, setCpPriority] = useState('بالا');
+      const [cpDrawingRef, setCpDrawingRef] = useState('');
+      const [cpUserDraft, setCpUserDraft] = useState('');
+      const [uploadedDrawing, setUploadedDrawing] = useState(null);
+      const [isAiLoading, setIsAiLoading] = useState(false);
+      const [aiLoadingMode, setAiLoadingMode] = useState('');
+      const [aiValidationResult, setAiValidationResult] = useState('');
+      const [aiDraftedTq, setAiDraftedTq] = useState({
+        subject: '',
+        description: '',
+        proposedSolution: '',
+        bilingualText: ''
+      });
+
+      // وضعیت‌های پایگاه دانش فنی (Knowledge Base)
+      const [knowledgeDocs, setKnowledgeDocs] = useState(() => {
+        try {
+          const saved = localStorage.getItem('eng_tq_kb_v1');
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+      const [isKnowledgeParsing, setIsKnowledgeParsing] = useState(false);
+      const [knowledgeParseStatus, setKnowledgeParseStatus] = useState('');
+      const [showPasteKnowledgeModal, setShowPasteKnowledgeModal] = useState(false);
+      const [pasteDocTitle, setPasteDocTitle] = useState('');
+      const [pasteDocContent, setPasteDocContent] = useState('');
+      const [previewKnowledgeDoc, setPreviewKnowledgeDoc] = useState(null);
+
+      // وضعیت‌های تنظیمات موتور هوش مصنوعی (آنلاین اینترنتی / آفلاین محلی)
+      const [aiSettings, setAiSettings] = useState(() => {
+        try {
+          const saved = localStorage.getItem('eng_tq_ai_settings_v1');
+          return saved
+            ? JSON.parse(saved)
+            : {
+                mode: 'online_gemini', // 'online_gemini' | 'online_openai' | 'offline_ollama' | 'offline_local'
+                geminiApiKey: '',
+                geminiModel: 'gemini-3-flash-preview',
+                openaiBaseUrl: 'https://api.openai.com/v1',
+                openaiApiKey: '',
+                openaiModel: 'gpt-4o-mini',
+                ollamaUrl: 'http://localhost:11434',
+                ollamaModel: 'qwen2.5:7b',
+                strictSourceOnly: false
+              };
+        } catch {
+          return {
+            mode: 'online_gemini',
+            geminiApiKey: '',
+            geminiModel: 'gemini-3-flash-preview',
+            openaiBaseUrl: 'https://api.openai.com/v1',
+            openaiApiKey: '',
+            openaiModel: 'gpt-4o-mini',
+            ollamaUrl: 'http://localhost:11434',
+            ollamaModel: 'qwen2.5:7b',
+            strictSourceOnly: false
+          };
+        }
+      });
+      const [showAiSettingsModal, setShowAiSettingsModal] = useState(false);
+
+      // وضعیت‌های بخش «از من بپرس» مهندسی
+      const [askDiscipline, setAskDiscipline] = useState('سیویل و سازه');
+      const [askInput, setAskInput] = useState('');
+      const [isAskLoading, setIsAskLoading] = useState(false);
+      const [useKnowledgeInAskMe, setUseKnowledgeInAskMe] = useState(false);
+      const [askChatHistory, setAskChatHistory] = useState([
+        {
+          role: 'assistant',
+          discipline: 'سیویل و سازه',
+          text: 'سلام همکار گرامی! من به طور مستقل به سوالات مهندسی شما (سیویل و سازه، مکانیکال، برق، ابزار دقیق و مقررات ملی ساختمان) پاسخ می‌دهم. اگر بخواهید از **فایل‌های آپلودشده** شما هم استفاده کنم، کافیست تیک **«استفاده از فایل‌های آپلودشده»** را بزنید یا فایل بارگذاری کنید.'
+        }
+      ]);
+
+      // وضعیت‌های بخش جدید «دستیارهای تخصصی مهندسی» برای هر دیسیپلین
+      const [selectedAssistantDisc, setSelectedAssistantDisc] = useState('سیویل و سازه');
+      const [assistantInput, setAssistantInput] = useState('');
+      const [isAssistantLoading, setIsAssistantLoading] = useState(false);
+      const [useKnowledgeInAssistant, setUseKnowledgeInAssistant] = useState(false);
+      const [showInstructionEditor, setShowInstructionEditor] = useState(true);
+      const [assistantInstructions, setAssistantInstructions] = useState(() => {
+        try {
+          const saved = localStorage.getItem('eng_tq_assistant_instructions_v1');
+          if (saved) return JSON.parse(saved);
+        } catch {}
+        const map = {};
+        Object.keys(ENGINEERING_ASSISTANTS).forEach(k => {
+          map[k] = ENGINEERING_ASSISTANTS[k].instruction;
+        });
+        return map;
+      });
+
+      // وضعیت‌های تبدیل گفتار به نوشتار (Speech-to-Text) برای بخش‌های چت و تدوین TQ
+      const [recordingTarget, setRecordingTarget] = useState(null); // 'askme' | 'assistant' | 'draft' | null
+      const [speechLang, setSpeechLang] = useState('fa-IR');
+      const speechRecognitionRef = useRef(null);
+
+      const toggleVoiceDictation = (target) => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showToast('مرورگر شما از قابلیت تبدیل گفتار به نوشتار پشتیبانی نمی‌کند. لطفاً از Chrome یا Edge استفاده کنید.', 'error');
+          return;
+        }
+
+        // اگر در حال ضبط برای همین بخش هستیم، ضبط را متوقف کن
+        if (recordingTarget === target && speechRecognitionRef.current) {
+          try {
+            speechRecognitionRef.current.stop();
+          } catch {}
+          setRecordingTarget(null);
+          return;
+        }
+
+        // اگر بخش دیگری در حال ضبط است، ابتدا آن را ببند
+        if (speechRecognitionRef.current) {
+          try {
+            speechRecognitionRef.current.stop();
+          } catch {}
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = speechLang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        const initialText =
+          target === 'assistant'
+            ? assistantInput
+            : target === 'draft'
+            ? cpUserDraft
+            : askInput;
+
+        recognition.onstart = () => {
+          setRecordingTarget(target);
+          showToast(speechLang === 'fa-IR' ? 'ضبط صوتی فارسی فعال شد؛ صحبت کنید...' : 'English voice input active; speak now...', 'info');
+        };
+
+        recognition.onresult = (event) => {
+          let finalTranscript = '';
+          let interimTranscript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+          const spoken = (finalTranscript + ' ' + interimTranscript).trim();
+          const combined = initialText ? `${initialText.trim()} ${spoken}` : spoken;
+          if (target === 'assistant') {
+            setAssistantInput(combined);
+          } else if (target === 'draft') {
+            setCpUserDraft(combined);
+          } else {
+            setAskInput(combined);
+          }
+        };
+
+        recognition.onerror = (event) => {
+          setRecordingTarget(null);
+          if (event.error === 'not-allowed') {
+            showToast('دسترسی به میکروفون مسدود است. لطفاً مجوز میکروفون مرورگر را فعال کنید.', 'error');
+          } else if (event.error !== 'aborted') {
+            showToast(`خطا در تشخیص گفتار: ${event.error}`, 'error');
+          }
+        };
+
+        recognition.onend = () => {
+          setRecordingTarget(prev => (prev === target ? null : prev));
+        };
+
+        speechRecognitionRef.current = recognition;
+        try {
+          recognition.start();
+        } catch {
+          setRecordingTarget(null);
+        }
+      };
+
+      const [assistantChats, setAssistantChats] = useState(() => {
+        const initChats = {};
+        Object.keys(ENGINEERING_ASSISTANTS).forEach(disc => {
+          initChats[disc] = [
+            {
+              role: 'assistant',
+              text: `سلام! من **${ENGINEERING_ASSISTANTS[disc].title}** هستم و بر اساس دستورالعمل تخصصی و استانداردهای این دیسیپلین تنظیم شده‌ام. سوال تخصصی خود را بپرسید تا تحلیل، محاسبات و راهکار مهندسی ارائه دهم.`
+            }
+          ];
+        });
+        return initChats;
+      });
+
+      // پیام‌های اعلان (Toast Notification)
+      const [toast, setToast] = useState(null);
+      const showToast = (message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      // همگام‌سازی لیست TQها با localStorage
+      useEffect(() => {
+        try {
+          localStorage.setItem('eng_tq_list_v1', JSON.stringify(tqs));
+        } catch {}
+      }, [tqs]);
+
+      // همگام‌سازی قالب اصلی با localStorage
+      useEffect(() => {
+        try {
+          localStorage.setItem('eng_tq_template_v1', JSON.stringify(template));
+        } catch {}
+      }, [template]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('eng_tq_kb_v1', JSON.stringify(knowledgeDocs));
+        } catch (err) {
+          showToast('حجم فایل‌های بارگذاری‌شده بیش از ظرفیت حافظه مرورگر است؛ فایل‌ها در نشست فعلی فعال هستند.', 'info');
+        }
+      }, [knowledgeDocs]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('eng_tq_ai_settings_v1', JSON.stringify(aiSettings));
+        } catch {}
+      }, [aiSettings]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('eng_tq_assistant_instructions_v1', JSON.stringify(assistantInstructions));
+        } catch {}
+      }, [assistantInstructions]);
+
+      // =======================================================================
+      // توابع نرمال‌سازی متن فارسی/انگلیسی و موتور جستجوی محلی در اسناد آپلودی
+      // =======================================================================
+      const normalizeFaText = (str = '') => {
+        return String(str)
+          .replace(/[\u200c\u200f\u200e\u0640]/g, ' ')
+          .replace(/[يی]/g, 'ی')
+          .replace(/[كک]/g, 'ک')
+          .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
+          .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      };
+
+      const extractKeywordsFa = (query = '') => {
+        const stopWords = new Set([
+          'و', 'در', 'به', 'از', 'با', 'که', 'را', 'تا', 'برای', 'بر', 'یا', 'این', 'آن',
+          'چه', 'چطور', 'چگونه', 'چرا', 'کدام', 'است', 'هست', 'بود', 'شود', 'می', 'میشود',
+          'بگویید', 'بگو', 'لطفاً', 'لطفا', 'مورد', 'روی', 'طبق', 'مطابق', 'مبحث', 'مقدار',
+          'توضیح', 'دهید', 'بده', 'چقدر', 'میزان', 'حداقل', 'حداکثر', 'نحوه', 'روش'
+        ]);
+        const normalized = normalizeFaText(query).replace(/[^\p{L}\p{N}\s.+-]/gu, ' ');
+        const tokens = normalized.split(/\s+/).filter(w => w.length >= 2 && !stopWords.has(w));
+        return Array.from(new Set(tokens));
+      };
+
+      const searchInUploadedKnowledge = (query, limit = 6) => {
+        const activeDocs = knowledgeDocs.filter(d => d.active);
+        if (activeDocs.length === 0) {
+          return { matches: [], keywords: [] };
+        }
+
+        const keywords = extractKeywordsFa(query);
+        const searchTerms = keywords.length > 0 ? keywords : [normalizeFaText(query)].filter(Boolean);
+        const scoredMatches = [];
+
+        for (const doc of activeDocs) {
+          const pages = Array.isArray(doc.pages) && doc.pages.length > 0
+            ? doc.pages
+            : [{ page: 1, text: doc.content || '' }];
+
+          for (const pg of pages) {
+            const rawText = pg.text || '';
+            if (!rawText.trim()) continue;
+
+            const paragraphs = rawText
+              .split(/\n{2,}|(?<=[.!?؛:])\s+/)
+              .map(p => p.trim())
+              .filter(p => p.length > 20);
+
+            const chunks = paragraphs.length > 0 ? paragraphs : [rawText.trim()];
+
+            for (const chunk of chunks) {
+              const normChunk = normalizeFaText(chunk);
+              let score = 0;
+              let matchedWords = 0;
+
+              for (const term of searchTerms) {
+                if (normChunk.includes(term)) {
+                  matchedWords += 1;
+                  const occurrences = normChunk.split(term).length - 1;
+                  score += occurrences * (term.length >= 4 ? 4 : 2);
+                }
+              }
+
+              if (matchedWords > 0) {
+                score += matchedWords * 5;
+                scoredMatches.push({
+                  docId: doc.id,
+                  docTitle: doc.title,
+                  page: pg.page || 1,
+                  text: chunk.slice(0, 900),
+                  score,
+                  matchedWords
+                });
+              }
+            }
+          }
+        }
+
+        scoredMatches.sort((a, b) => b.score - a.score);
+        return {
+          matches: scoredMatches.slice(0, limit),
+          keywords: searchTerms
+        };
+      };
+
+      // استخراج متن از فایل‌های آپلودی پایگاه دانش (PDF, DOCX, XLSX/CSV, TXT, تصاویر با OCR)
+      const handleKnowledgeFilesUpload = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        setIsKnowledgeParsing(true);
+        const addedDocs = [];
+
+        try {
+          for (const file of files) {
+            const lowerName = file.name.toLowerCase();
+            setKnowledgeParseStatus(`در حال استخراج متن «${file.name}»...`);
+            let pages = [];
+            let fullText = '';
+
+            if (lowerName.endsWith('.pdf')) {
+              const arrayBuffer = await file.arrayBuffer();
+              const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+              for (let p = 1; p <= pdfDoc.numPages; p++) {
+                setKnowledgeParseStatus(`خواندن صفحه ${p} از ${pdfDoc.numPages} در «${file.name}»...`);
+                const page = await pdfDoc.getPage(p);
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim();
+                if (pageText) {
+                  pages.push({ page: p, text: pageText });
+                  fullText += `\n--- صفحه ${p} ---\n${pageText}`;
+                }
+              }
+            } else if (lowerName.endsWith('.docx')) {
+              const arrayBuffer = await file.arrayBuffer();
+              const result = await window.mammoth.extractRawText({ arrayBuffer });
+              fullText = (result.value || '').trim();
+              pages = [{ page: 1, text: fullText }];
+            } else if (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls') || lowerName.endsWith('.csv')) {
+              const arrayBuffer = await file.arrayBuffer();
+              const workbook = window.XLSX.read(arrayBuffer, { type: 'array' });
+              workbook.SheetNames.forEach((sheetName, idx) => {
+                const sheet = workbook.Sheets[sheetName];
+                const csvText = window.XLSX.utils.sheet_to_csv(sheet);
+                if (csvText && csvText.trim()) {
+                  pages.push({ page: idx + 1, text: `شیت ${sheetName}:\n${csvText}` });
+                  fullText += `\n--- شیت: ${sheetName} ---\n${csvText}`;
+                }
+              });
+            } else if (lowerName.endsWith('.png') || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
+              if (window.Tesseract) {
+                const ocrRes = await window.Tesseract.recognize(file, 'fas+eng');
+                fullText = (ocrRes?.data?.text || '').trim();
+                pages = [{ page: 1, text: fullText }];
+              }
+            } else {
+              fullText = (await file.text()).trim();
+              pages = [{ page: 1, text: fullText }];
+            }
+
+            if (!fullText || fullText.length < 5) {
+              showToast(`متنی از فایل «${file.name}» قابل استخراج نبود (ممکن است تصویر اسکن‌شده بدون لایه متنی باشد).`, 'info');
+              continue;
+            }
+
+            addedDocs.push({
+              id: `KB-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              title: file.name,
+              active: true,
+              charCount: fullText.length,
+              pageCount: pages.length,
+              pages,
+              content: fullText.trim()
+            });
+          }
+
+          if (addedDocs.length > 0) {
+            setKnowledgeDocs(prev => [...addedDocs, ...prev]);
+            showToast(`${addedDocs.length} سند به پایگاه دانش اضافه و فعال شد.`);
+          }
+        } catch (err) {
+          showToast(`خطا در خواندن فایل: ${err.message || 'خطای نامشخص'}`, 'error');
+        } finally {
+          setIsKnowledgeParsing(false);
+          setKnowledgeParseStatus('');
+          if (e && e.target) e.target.value = '';
+        }
+      };
+
+      const handleAddPastedKnowledge = () => {
+        const title = (pasteDocTitle || '').trim() || `یادداشت فنی ${knowledgeDocs.length + 1}`;
+        const content = (pasteDocContent || '').trim();
+        if (!content) {
+          showToast('لطفاً متن سند یا آیین‌نامه را وارد کنید.', 'error');
+          return;
+        }
+        const newDoc = {
+          id: `KB-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          active: true,
+          charCount: content.length,
+          pageCount: 1,
+          pages: [{ page: 1, text: content }],
+          content
+        };
+        setKnowledgeDocs(prev => [newDoc, ...prev]);
+        setPasteDocTitle('');
+        setPasteDocContent('');
+        setShowPasteKnowledgeModal(false);
+        showToast(`سند «${title}» به پایگاه دانش اضافه شد.`);
+      };
+
+      const toggleKnowledgeDocActive = (docId) => {
+        setKnowledgeDocs(prev =>
+          prev.map(doc => (doc.id === docId ? { ...doc, active: !doc.active } : doc))
+        );
+      };
+
+      const removeKnowledgeDoc = (docId) => {
+        setKnowledgeDocs(prev => prev.filter(doc => doc.id !== docId));
+        showToast('سند از پایگاه دانش حذف شد.', 'info');
+      };
+
+      // تابع ساخت پاسخ تحلیلی و مستقیم (پاسخ مستقل هوش مصنوعی + امکان استفاده اختیاری از فایل‌های آپلودشده)
+      const synthesizeAnswerFromKnowledge = async (question, discipline, activeDocs, matches, keywords, useFiles = false, customSystemInstruction = '') => {
+        const shouldUseDocs = Boolean(useFiles && activeDocs && activeDocs.length > 0);
+        const totalChars = shouldUseDocs ? activeDocs.reduce((sum, d) => sum + d.content.length, 0) : 0;
+        let contextPayload = '';
+
+        if (shouldUseDocs) {
+          if (totalChars <= 60000) {
+            contextPayload = activeDocs
+              .map(d => `=== سند مرجع: ${d.title} ===\n${d.content}`)
+              .join('\n\n');
+          } else {
+            const topSections = matches
+              .map((m, i) => `[بخش مرتبط ${i + 1} از سند "${m.docTitle}" - صفحه ${m.page}]:\n${m.text}`)
+              .join('\n\n');
+            contextPayload = topSections || activeDocs.map(d => `=== ${d.title} ===\n${d.content.slice(0, 15000)}`).join('\n\n');
+          }
+        }
+
+        const sourceInstruction = shouldUseDocs
+          ? (aiSettings.strictSourceOnly
+              ? `کاربر گزینه «استفاده از فایل‌های آپلودشده» و محدودیت به منابع را فعال کرده است. پاسخ را اولویتاً و با ذکر نام فایل و صفحه از روی فایل‌های بارگذاری‌شده استخراج کن و در صورت نیاز تکمیلی، محاسبات را توضیح بده.`
+              : `کاربر گزینه «استفاده از فایل‌های آپلودشده» را فعال کرده است. هم از دانش مهندسی و مقررات ملی ساختمان ایران استفاده کن و هم اطلاعات مرتبط داخل فایل‌های بارگذاری‌شده کاربر را بررسی و با ذکر نام فایل و صفحه در پاسخ لحاظ کن.`)
+          : `کاربر در حال حاضر از فایل خاصی استفاده نکرده است؛ پس سوال را مستقیماً، کامل و با دقت مهندسی بالا در دیسیپلین «${discipline}» (شامل فرمول‌ها، ضوابط، محاسبات و استناد به مقررات ملی ساختمان ایران در صورت ارتباط) پاسخ بده.`;
+
+        const baseRoleInstruction = customSystemInstruction && customSystemInstruction.trim()
+          ? customSystemInstruction.trim()
+          : `تو یک مهندس مشاور ارشد و متخصص در حوزه «${discipline}» و مقررات ملی ساختمان ایران هستی.`;
+
+        const fullPrompt = `${baseRoleInstruction}
+
+${sourceInstruction}
+پاسخ را به زبان فارسی روان، دقیق و ساختارمند بنویس.
+
+${contextPayload ? `محتوای فایل‌های انتخاب‌شده توسط کاربر:\n${contextPayload}\n\n` : ''}سوال یا درخواست کاربر:
+${question}`;
+
+        // ۱. حالت آنلاین: اتصال مستقیم به Gemini API با پشتیبانی از کلید کاربر یا کلید محیطی و قابلیت تلاش مجدد (backoff)
+        // ۱. حالت آنلاین: اتصال مستقیم به Gemini API با پشتیبانی از کلید محیطی و کلید کاربر و تغییر خودکار مدل در صورت عدم دسترسی
+        if (aiSettings.mode === 'online_gemini') {
+          const userKey = (aiSettings.geminiApiKey || '').trim();
+          const selectedModel = aiSettings.geminiModel || 'gemini-3-flash-preview';
+          const candidateModels = Array.from(new Set([selectedModel, 'gemini-3-flash-preview', 'gemini-2.5-flash']));
+          // در محیط Canvas کلید خالی به صورت خودکار احراز هویت می‌شود و همچنین کلید کاربر در صورت نیاز تست می‌گردد
+          const candidateKeys = Array.from(new Set(['', userKey]));
+
+          let lastErrorMsg = '';
+          for (const modelName of candidateModels) {
+            for (const keyToUse of candidateKeys) {
+              const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(keyToUse)}`;
+              const delays = [0, 1000, 2000];
+
+              for (let attempt = 0; attempt < delays.length; attempt++) {
+                if (delays[attempt] > 0) {
+                  await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+                try {
+                  const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+                      generationConfig: { temperature: 0.25 }
+                    })
+                  });
+
+                  const data = await res.json().catch(() => ({}));
+                  if (res.ok) {
+                    const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (aiText && aiText.trim().length > 2) {
+                      return aiText.trim();
+                    }
+                  } else {
+                    const apiErr = data?.error?.message || `کد وضعیت HTTP ${res.status}`;
+                    lastErrorMsg = `${apiErr} (مدل: ${modelName})`;
+                    if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
+                      break;
+                    }
+                  }
+                } catch (netErr) {
+                  lastErrorMsg = `خطای شبکه در اتصال به سرور Gemini (${netErr?.message || 'عدم دسترسی به اینترنت'})`;
+                }
+              }
+            }
+          }
+
+          return (
+            `### ❌ عدم موفقیت در اتصال مستقیم به سرور Gemini\n\n` +
+            `- **جزئیات خطا:** \`${lastErrorMsg || 'پاسخی از سرور دریافت نشد'}\`\n` +
+            `- **راهکار سریع:**\n` +
+            `  1. در **«تنظیمات موتور AI»**، مدل Gemini را روی **\`gemini-3-flash-preview\`** قرار دهید (مدل \`gemini-2.5-pro\` روی کلیدهای رایگان یا بدون فعال‌سازی Billing دسترسی ندارد).\n` +
+            `  2. مطمئن شوید در Google AI Studio کلید را برای پروژه فعال ساخته‌اید و دسترسی به \`generativelanguage.googleapis.com\` باز است.\n` +
+            `  3. همچنین می‌توانید از گزینه **«۴. آفلاین داخلی»** یا **«۳. آفلاین محلی (Ollama)»** استفاده کنید.`
+          );
+        }
+
+        // ۲. حالت آنلاین: اتصال به سرویس‌های سازگار با OpenAI (OpenRouter / OpenAI / سرور سازمانی)
+        if (aiSettings.mode === 'online_openai') {
+          try {
+            if (!aiSettings.openaiApiKey.trim()) {
+              return `### ⚠️ کلید API وارد نشده است\n\nلطفاً در بخش **«تنظیمات موتور AI»** کلید API مربوط به سرویس سازگار با OpenAI را وارد کنید.`;
+            }
+            const baseUrl = (aiSettings.openaiBaseUrl || 'https://api.openai.com/v1').replace(/\/$/, '');
+            const res = await fetch(`${baseUrl}/chat/completions`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${aiSettings.openaiApiKey.trim()}`
+              },
+              body: JSON.stringify({
+                model: aiSettings.openaiModel || 'gpt-4o-mini',
+                messages: [{ role: 'user', content: fullPrompt }],
+                temperature: 0.25
+              })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const aiText = data?.choices?.[0]?.message?.content;
+              if (aiText && aiText.trim().length > 2) return aiText.trim();
+            } else {
+              return `### ❌ خطا در ارتباط با API (کد ${res.status})\n\n\`${data?.error?.message || 'لطفاً آدرس Base URL، نام مدل و کلید API را در تنظیمات بررسی کنید.'}\``;
+            }
+          } catch (err) {
+            return `### ❌ خطای شبکه در اتصال به سرور آنلاین\n\n\`${err?.message || 'اتصال برقرار نشد'}\` — اینترنت خود را بررسی کنید یا از حالت آفلاین استفاده نمایید.`;
+          }
+        }
+
+        // ۳. حالت آفلاین واقعی روی سیستم/سرور شرکت: اتصال به Ollama محلی
+        if (aiSettings.mode === 'offline_ollama') {
+          try {
+            const ollamaEndpoint = (aiSettings.ollamaUrl || 'http://localhost:11434').replace(/\/$/, '');
+            const res = await fetch(`${ollamaEndpoint}/api/generate`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                model: aiSettings.ollamaModel || 'qwen2.5:7b',
+                prompt: fullPrompt,
+                stream: false,
+                options: { temperature: 0.2 }
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.response) return data.response.trim();
+            } else {
+              return `### ⚠️ سرور آفلاین Ollama پاسخ نداد (کد ${res.status})\n\nمطمئن شوید مدل \`${aiSettings.ollamaModel}\` در Ollama نصب و اجرا شده است.`;
+            }
+          } catch (err) {
+            return `### ⚠️ برنامه Ollama روی سیستم شما در حال اجرا نیست\n\nبرای کار با هوش مصنوعی کاملاً آفلاین، برنامه **Ollama** را روی سیستم اجرا کنید (در آدرس \`${aiSettings.ollamaUrl}\`) یا در **«تنظیمات موتور AI»** گزینه **«۴. آفلاین داخلی»** را انتخاب نمایید.`;
+          }
+        }
+
+        // ۴. حالت آفلاین داخلی (بدون نیاز به هیچ سرور یا اینترنت)
+        if (!shouldUseDocs) {
+          return (
+            `### حالت آفلاین داخلی — پاسخ عمومی مهندسی (${discipline})\n\n` +
+            `شما سوال **«${question}»** را مطرح کرده‌اید. در حالت آفلاین داخلی بدون اتصال به مدل زبانی یا سرور AI، پاسخ مستقیم از روی **فایل‌های بارگذاری‌شده در پایگاه دانش** استخراج می‌شود.\n\n` +
+            `- اگر فایل PDF، Word یا Excel مرتبط را آپلود کنید و تیک **«استفاده از فایل‌های آپلودشده»** را بزنید، بخش‌های مرتبط از دل فایل شما بیرون کشیده می‌شود.\n` +
+            `- اگر می‌خواهید هوش مصنوعی خودش بدون نیاز به فایل هم جواب بدهد، کلید API را در **«تنظیمات موتور AI»** بررسی کنید یا **Ollama** را روی سیستم اجرا نمایید.`
+          );
+        }
+
+        if (!matches || matches.length === 0) {
+          return (
+            `در بررسی متن فایل‌های فعال شما (${activeDocs.map(d => `«${d.title}»`).join('، ')})، پاسخ مشخصی برای سوال **«${question}»** یافت نشد.\n\n` +
+            `> **پیشنهاد بررسی:** اگر فایل شما به صورت PDF اسکن‌شده (تصویری) است، متن آن توسط مرورگر قابل خواندن نیست. می‌توانید با زدن دکمه **«متن» (👁️)** کنار نام فایل در پایگاه دانش مطمئن شوید متن فایل به درستی خوانده شده است.`
+          );
+        }
+
+        const formattedItems = matches.map((m, idx) => {
+          return `### مورد ${idx + 1} — سند «${m.docTitle}» (صفحه ${m.page})\n> ${m.text}`;
+        });
+
+        return (
+          `### پاسخ استخراج‌شده از فایل‌های بارگذاری‌شده (${activeDocs.length} سند فعال)\n\n` +
+          `بر اساس متن اسناد آپلودشده شما، موارد زیر مستقیماً مرتبط با سوال **«${question}»** هستند:\n\n` +
+          formattedItems.join('\n\n')
+        );
+      };
+
+      // =======================================================================
+      // بخش «از من بپرس» — پاسخ مستقل هوش مصنوعی + استفاده اختیاری از فایل‌ها
+      // =======================================================================
+      const handleAskEngineeringQuestion = async (presetQuestion) => {
+        const question = (presetQuestion || askInput).trim();
+        if (!question) return;
+
+        setAskChatHistory(prev => [...prev, { role: 'user', discipline: askDiscipline, text: question }]);
+        if (!presetQuestion) setAskInput('');
+        setIsAskLoading(true);
+
+        try {
+          const activeDocs = knowledgeDocs.filter(d => d.active);
+          const shouldUseDocs = Boolean(useKnowledgeInAskMe && activeDocs.length > 0);
+          let reply = '';
+
+          if (useKnowledgeInAskMe && activeDocs.length === 0 && aiSettings.strictSourceOnly) {
+            reply =
+              `### ⚠️ هیچ فایلی در پایگاه دانش بارگذاری یا فعال نشده است\n\n` +
+              `شما تیک **«استفاده از فایل‌های آپلودشده»** و محدودیت به منابع را فعال کرده‌اید اما فایلی انتخاب نشده است. یک فایل آپلود کنید یا تیک **«استفاده از فایل‌های آپلودشده»** را بردارید تا هوش مصنوعی خودش مستقل پاسخ دهد.`;
+          } else {
+            const searchRes = shouldUseDocs ? searchInUploadedKnowledge(question, 8) : { matches: [], keywords: [] };
+            reply = await synthesizeAnswerFromKnowledge(
+              question,
+              askDiscipline,
+              shouldUseDocs ? activeDocs : [],
+              searchRes.matches,
+              searchRes.keywords,
+              shouldUseDocs
+            );
+          }
+
+          setAskChatHistory(prev => [...prev, { role: 'assistant', discipline: askDiscipline, text: reply }]);
+        } finally {
+          setIsAskLoading(false);
+        }
+      };
+
+      // =======================================================================
+      // بخش «دستیارهای تخصصی مهندسی» — ارسال سوال به دستیار انتخاب‌شده با اینستراکشن اختصاصی
+      // =======================================================================
+      const handleAskSpecializedAssistant = async (presetQuestion) => {
+        const question = (presetQuestion || assistantInput).trim();
+        const disc = selectedAssistantDisc;
+        if (!question) return;
+
+        setAssistantChats(prev => ({
+          ...prev,
+          [disc]: [...(prev[disc] || []), { role: 'user', text: question }]
+        }));
+        if (!presetQuestion) setAssistantInput('');
+        setIsAssistantLoading(true);
+
+        try {
+          const activeDocs = knowledgeDocs.filter(d => d.active);
+          const shouldUseDocs = Boolean(useKnowledgeInAssistant && activeDocs.length > 0);
+          const searchRes = shouldUseDocs ? searchInUploadedKnowledge(question, 8) : { matches: [], keywords: [] };
+          const specializedInstruction = assistantInstructions[disc] || ENGINEERING_ASSISTANTS[disc]?.instruction || '';
+
+          const reply = await synthesizeAnswerFromKnowledge(
+            question,
+            disc,
+            shouldUseDocs ? activeDocs : [],
+            searchRes.matches,
+            searchRes.keywords,
+            shouldUseDocs,
+            specializedInstruction
+          );
+
+          setAssistantChats(prev => ({
+            ...prev,
+            [disc]: [...(prev[disc] || []), { role: 'assistant', text: reply }]
+          }));
+        } finally {
+          setIsAssistantLoading(false);
+        }
+      };
+
+      // =======================================================================
+      // عملیات نقشه، اکسل، بررسی فنی، تدوین TQ و خروجی‌ها
+      // =======================================================================
+      const handleDrawingOrExcelUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) {
+          try {
+            const arrayBuffer = await file.arrayBuffer();
+            const workbook = window.XLSX.read(arrayBuffer, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = window.XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+            if (Array.isArray(rows) && rows.length > 0) {
+              const imported = rows.map((r, i) => ({
+                id: `TQ-IMP-${Date.now()}-${i}`,
+                tqNumber: r['شماره TQ'] || r['tqNumber'] || `${template.docCodePrefix}${100 + tqs.length + i + 1}`,
+                discipline: r['دیسیپلین'] || r['discipline'] || cpDiscipline,
+                subject: r['موضوع'] || r['subject'] || `مورد وارداتی ${i + 1} از ${file.name}`,
+                drawingRef: r['شماره نقشه'] || r['drawingRef'] || file.name,
+                date: r['تاریخ'] || r['date'] || '1403/09/01',
+                priority: r['اولویت'] || r['priority'] || 'عادی',
+                status: r['وضعیت'] || r['status'] || 'در حال بررسی فنی',
+                description: r['شرح مسئله'] || r['description'] || JSON.stringify(r),
+                proposedSolution: r['پیشنهاد فنی'] || r['proposedSolution'] || '',
+                consultantResponse: r['پاسخ مشاور'] || r['consultantResponse'] || '',
+                bilingualText: ''
+              }));
+              setTqs(prev => [...imported, ...prev]);
+              showToast(`${imported.length} ردیف پرسش فنی از فایل اکسل «${file.name}» وارد جدول شد.`);
+            }
+          } catch (err) {
+            showToast('خطا در خواندن فایل اکسل.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+          return;
+        }
+
+        let summaryInfo = `فایل «${file.name}» (${Math.round(file.size / 1024)} KB)`;
+        let previewUrl = '';
+
+        if (lower.endsWith('.dxf')) {
+          const text = await file.text();
+          const layerMatches = Array.from(new Set((text.match(/\n8\n([^\n]+)/g) || []).map(l => l.replace(/\n8\n/, '').trim())));
+          summaryInfo += ` | لایه‌های DXF: ${layerMatches.slice(0, 12).join(', ') || 'شناسایی شد'}`;
+        } else if (file.type.startsWith('image/')) {
+          previewUrl = URL.createObjectURL(file);
+        }
+
+        setUploadedDrawing({
+          name: file.name,
+          summary: summaryInfo,
+          previewUrl
+        });
+        if (!cpDrawingRef.trim()) {
+          setCpDrawingRef(file.name.replace(/\.[^.]+$/, ''));
+        }
+        showToast(`فایل «${file.name}» بارگذاری شد.`);
+        e.target.value = '';
+      };
+
+      const handleTechnicalReview = async () => {
+        if (!cpUserDraft.trim() && !uploadedDrawing) {
+          showToast('لطفاً ابتدا شرح مسئله یا فایل نقشه/شیت را وارد کنید.', 'error');
+          return;
+        }
+        setIsAiLoading(true);
+        setAiLoadingMode('review');
+        try {
+          const activeDocs = knowledgeDocs.filter(d => d.active);
+          const kbSearch = searchInUploadedKnowledge(`${cpDiscipline} ${cpUserDraft}`, 5);
+          const result = await synthesizeAnswerFromKnowledge(
+            `بررسی فنی، محاسبات مهندسی و انطباق با مقررات ملی ساختمان ایران برای مسئله زیر در دیسیپلین ${cpDiscipline}:\n${cpUserDraft}\nشماره نقشه: ${cpDrawingRef || 'نامشخص'}\nاطلاعات فایل بارگذاری‌شده: ${uploadedDrawing?.summary || 'ندارد'}`,
+            cpDiscipline,
+            activeDocs,
+            kbSearch.matches,
+            kbSearch.keywords,
+            activeDocs.length > 0
+          );
+          setAiValidationResult(result);
+          showToast('بررسی فنی انجام شد.');
+        } finally {
+          setIsAiLoading(false);
+          setAiLoadingMode('');
+        }
+      };
+
+      const handleDraftFormalTQ = async () => {
+        if (!cpUserDraft.trim() && !aiValidationResult.trim()) {
+          showToast('لطفاً ابتدا شرح مسئله یا پیشنهاد خود را به زبان ساده در کادر بنویسید یا ضبط کنید.', 'error');
+          return;
+        }
+        setIsAiLoading(true);
+        setAiLoadingMode('draft');
+        try {
+          const activeDocs = knowledgeDocs.filter(d => d.active);
+          const kbSearch = activeDocs.length > 0 ? searchInUploadedKnowledge(`${cpDiscipline} ${cpUserDraft}`, 4) : { matches: [], keywords: [] };
+
+          const draftPrompt = `تو یک مهندس دفتر فنی ارشد در پروژه‌های EPC نفت، گاز، پتروشیمی و ساختمان هستی.
+کاربر شرح مسئله، مغایرت یا پیشنهاد اجرایی خود را به زبان ساده و محاوره‌ای بیان کرده است.
+وظیفه تو این است که این متن را بازنویسی و به یک استعلام فنی رسمی و استاندارد (Technical Query - TQ) تبدیل کنی تا مستقیماً در فرم رسمی پروژه قرار گیرد.
+
+اطلاعات ورودی:
+- دیسیپلین: ${cpDiscipline}
+- شماره TQ: ${cpTqNumber}
+- واحد (Unit): ${cpUnitNo || 'نامشخص'}
+- سیستم (System): ${cpSystem || 'نامشخص'}
+- شماره نقشه مرجع: ${cpDrawingRef || 'نامشخص'}
+- علت بروز (Caused By): ${cpCausedBy}
+- متن خام کاربر (مسئله و پیشنهاد): ${cpUserDraft.trim()}
+${aiValidationResult ? `- نتیجه بررسی فنی قبلی:\n${aiValidationResult}\n` : ''}
+
+خروجی را **فقط و دقیقاً** در قالب ساختار JSON زیر برگردان (بدون هیچ متن اضافه یا بلوک مارک‌داون):
+{
+  "subject": "عنوان کوتاه، دقیق و رسمی مهندسی برای درج در کادر موضوع TQ",
+  "description": "شرح مهندسی و رسمی مسئله و مغایرت با ارجاع به شماره نقشه و شرایط کارگاهی (به زبان اداری و مهندسی فارسی)",
+  "proposedSolution": "راه‌حل فنی و اجرایی پیشنهادی پیمانکار با استناد به مقررات ملی ساختمان ایران یا استانداردهای مهندسی (به زبان رسمی و قابل درج در بخش Proposal)",
+  "bilingualText": "Formal English Technical Query (Subject, Query Description & Proposed Solution) suitable for EPC petrochemical projects"
+}`;
+
+          const rawResponse = await synthesizeAnswerFromKnowledge(
+            draftPrompt,
+            cpDiscipline,
+            activeDocs,
+            kbSearch.matches,
+            kbSearch.keywords,
+            activeDocs.length > 0
+          );
+
+          // استخراج ساختار JSON از پاسخ هوش مصنوعی یا استفاده از پردازش جایگزین در حالت آفلاین
+          let parsed = null;
+          try {
+            const jsonMatch = rawResponse.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              parsed = JSON.parse(jsonMatch[0]);
+            }
+          } catch {}
+
+          if (parsed && (parsed.subject || parsed.description || parsed.proposedSolution)) {
+            setAiDraftedTq({
+              subject: (parsed.subject || '').trim(),
+              description: (parsed.description || cpUserDraft).trim(),
+              proposedSolution: (parsed.proposedSolution || '').trim(),
+              bilingualText: (parsed.bilingualText || '').trim()
+            });
+            showToast('متن رسمی و مهندسی TQ با موفقیت تدوین شد و آماده ثبت در قالب است.');
+          } else {
+            // حالت پشتیبان در صورتی که موتور آفلاین داخلی فعال باشد
+            const cleanLines = cpUserDraft.trim().split('\n').map(l => l.trim()).filter(Boolean);
+            const firstLine = cleanLines[0] || `استعلام فنی ${cpDiscipline}`;
+            const subjectLine = firstLine.length > 85 ? `${firstLine.slice(0, 82)}...` : firstLine;
+            const formalDesc = `احتراماً، پیرو بررسی نقشه‌های اجرایی شماره ${cpDrawingRef || 'مرتبط'} در واحد ${cpUnitNo || 'پروژه'} (دیسیپلین ${cpDiscipline})، به استحضار می‌رساند:\n${cpUserDraft.trim()}\nبا توجه به شرایط اجرایی کارگاه و لزوم رعایت ضوابط فنی، موضوع جهت بررسی و اعلام نظر مهندسی به حضورتان ارسال می‌گردد.`;
+            const formalProposal = aiValidationResult
+              ? `با استناد به ضوابط فنی و استانداردهای حاکم، پیشنهاد می‌گردد جزئیات اجرایی مطابق بررسی فنی انجام‌شده اصلاح و تایید گردد.`
+              : `پیشنهاد می‌گردد با هدف جلوگیری از تاخیر در عملیات اجرایی و حفظ کیفیت مطابق استانداردهای پروژه، راهکار پیشنهادی فوق مورد تایید قرار گیرد.`;
+
+            setAiDraftedTq({
+              subject: subjectLine,
+              description: formalDesc,
+              proposedSolution: formalProposal,
+              bilingualText: `TQ No: ${cpTqNumber} | Discipline: ${cpDiscipline} | Unit: ${cpUnitNo || 'N/A'}\nRef. Dwg: ${cpDrawingRef || 'N/A'}\nQuery & Proposal: ${cpUserDraft.trim()}`
+            });
+            showToast('پیش‌نویس رسمی TQ تدوین شد.');
+          }
+        } finally {
+          setIsAiLoading(false);
+          setAiLoadingMode('');
+        }
+      };
+
+      const handleSaveTqToRegister = () => {
+        const subjectText = (aiDraftedTq.subject || cpUserDraft.split('\n')[0] || 'پرسش فنی جدید').trim();
+        const newItem = {
+          id: `TQ-${Date.now()}`,
+          tqNumber: cpTqNumber.trim() || `${template.docCodePrefix}${tqs.length + 1}`,
+          unitNo: cpUnitNo.trim() || '-',
+          system: cpSystem.trim() || cpDiscipline,
+          discipline: cpDiscipline,
+          causedBy: cpCausedBy || 'Design',
+          subject: subjectText,
+          drawingRef: cpDrawingRef.trim() || uploadedDrawing?.name || 'بدون شماره نقشه',
+          date: new Date().toLocaleDateString('fa-IR'),
+          priority: cpPriority,
+          status: 'در انتظار تایید مشاور',
+          description: (aiDraftedTq.description || cpUserDraft).trim(),
+          proposedSolution: (aiDraftedTq.proposedSolution || aiValidationResult || '').trim(),
+          fieldEngStatus: '',
+          fieldEngImpact: '',
+          fieldEngSolution: '',
+          ownerStatus: '',
+          ownerImpact: '',
+          consultantResponse: '',
+          bilingualText: aiDraftedTq.bilingualText || ''
+        };
+        setTqs(prev => [newItem, ...prev]);
+        setSelectedTq(newItem);
+        showToast(`پرسش فنی ${newItem.tqNumber} در لیست ثبت شد و در قالب اصلی قابل پرینت است.`);
+      };
+
+      const handleExportExcel = () => {
+        try {
+          const rows = tqs.map(item => ({
+            'شماره TQ': item.tqNumber,
+            'دیسیپلین': item.discipline,
+            'موضوع': item.subject,
+            'شماره نقشه': item.drawingRef,
+            'تاریخ': item.date,
+            'اولویت': item.priority,
+            'وضعیت': item.status,
+            'شرح مسئله': item.description,
+            'پیشنهاد فنی': item.proposedSolution,
+            'پاسخ مشاور': item.consultantResponse
+          }));
+          const worksheet = window.XLSX.utils.json_to_sheet(rows);
+          const workbook = window.XLSX.utils.book_new();
+          window.XLSX.utils.book_append_sheet(workbook, worksheet, 'TQ_Register');
+          window.XLSX.writeFile(workbook, `TQ_Register_${new Date().toISOString().slice(0, 10)}.xlsx`);
+          showToast('فایل اکسل با موفقیت دانلود شد.');
+        } catch {
+          showToast('خطا در ایجاد خروجی اکسل.', 'error');
+        }
+      };
+
+      // فیلتر کردن لیست TQها و محاسبه آمار
+      const filteredTqs = tqs.filter(item => {
+        const matchesDisc = filterDiscipline === 'همه' || item.discipline === filterDiscipline;
+        const matchesStatus = filterStatus === 'همه' || item.status === filterStatus;
+        const q = normalizeFaText(searchQuery);
+        const matchesSearch =
+          !q ||
+          normalizeFaText(item.tqNumber).includes(q) ||
+          normalizeFaText(item.subject).includes(q) ||
+          normalizeFaText(item.drawingRef).includes(q) ||
+          normalizeFaText(item.description).includes(q);
+        return matchesDisc && matchesStatus && matchesSearch;
+      });
+
+      const stats = {
+        total: tqs.length,
+        answered: tqs.filter(t => t.status === 'پاسخ داده شده').length,
+        pending: tqs.filter(t => t.status !== 'پاسخ داده شده').length,
+        urgent: tqs.filter(t => t.priority === 'فوری' || t.priority === 'بالا').length
+      };
+
+      // =======================================================================
+      // رندر رابط کاربری سامانه
+      // =======================================================================
+      return (
+        <div className="min-h-screen flex flex-col lg:flex-row petrochem-bg text-slate-900">
+          {/* اعلان وضعیت (Toast) */}
+          {toast && (
+            <div className={`fixed bottom-5 left-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-bold text-white no-print ${
+              toast.type === 'error' ? 'bg-rose-600' : toast.type === 'info' ? 'bg-sky-700' : 'bg-emerald-700'
+            }`}>
+              {toast.message}
+            </div>
+          )}
+
+          {/* سایدبار ناوبری */}
+          <aside className="w-full lg:w-72 bg-slate-950/90 backdrop-blur-md border-l border-slate-800/80 text-white flex flex-col justify-between shrink-0 no-print shadow-2xl">
+            <div>
+              <div className="p-5 border-b border-slate-800/80 bg-gradient-to-l from-slate-900 to-slate-950">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black flex items-center justify-center text-sm shadow-lg ring-2 ring-amber-300/40">
+                    {template.logoText || 'TQ'}
+                  </div>
+                  <div>
+                    <h1 className="font-bold text-sm text-white">داشبورد پرسش فنی (TQ)</h1>
+                    <p className="text-[11px] text-amber-300/90 truncate max-w-[180px]">{template.projectName}</p>
+                  </div>
+                </div>
+              </div>
+
+              <nav className="p-3.5 space-y-2">
+                {[
+                  { id: 'copilot', label: 'تدوین و بررسی فنی TQ', icon: 'sparkles' },
+                  { id: 'assistants', label: 'دستیار مهندسی (تخصصی دیسیپلین‌ها)', icon: 'hard-hat' },
+                  { id: 'askme', label: 'از من بپرس (مهندسی و اسناد)', icon: 'message-square-question' },
+                  { id: 'dashboard', label: 'داشبورد و لیست TQها', icon: 'layout-dashboard' },
+                  { id: 'template', label: 'قالب اصلی و سربرگ فرم', icon: 'file-cog' },
+                  { id: 'print', label: 'پیش‌نمایش و پرینت A4', icon: 'printer' }
+                ].map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition-all ${
+                      activeTab === item.id
+                        ? 'btn-3d btn-3d-amber bg-gradient-to-l from-amber-400 to-amber-500 text-slate-950 border border-amber-300'
+                        : 'bg-slate-900/70 border border-slate-800 text-slate-200 hover:bg-slate-800 hover:border-slate-700 hover:text-white shadow-sm'
+                    }`}
+                  >
+                    <Icon name={item.icon} className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            <div className="p-4 border-t border-slate-800/80 bg-slate-900/50 text-[11px] text-slate-400 space-y-1">
+              <div>پیمانکار: <span className="text-slate-200">{template.companyName}</span></div>
+              <div>شماره قرارداد: <span className="text-amber-400 font-mono">{template.contractNo}</span></div>
+            </div>
+          </aside>
+
+          {/* بدنه اصلی */}
+          <div className="flex-1 flex flex-col min-w-0">
+            {/* هدر بالا و نوار دکمه‌های دیسیپلین */}
+            <header className="bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-6 py-4 no-print shadow-md">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-bold text-base text-slate-900">
+                    {activeTab === 'copilot' && 'تدوین، بررسی انطباق و کنترل صحت پرسش فنی (TQ)'}
+                    {activeTab === 'assistants' && 'دستیارهای تخصصی مهندسی به تفکیک دیسیپلین (با دستورالعمل اختصاصی)'}
+                    {activeTab === 'askme' && 'بخش «از من بپرس» تخصصی مهندسی و استخراج از اسناد'}
+                    {activeTab === 'dashboard' && 'داشبورد مدیریتی و ثبت‌نام پرسش‌های فنی (TQ Register)'}
+                    {activeTab === 'template' && 'تنظیم قالب اصلی شرکت و سربرگ رسمی فرم TQ'}
+                    {activeTab === 'print' && 'فرمت چاپ رسمی (A4) پرسش فنی انتخاب‌شده'}
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {template.clientName} — مشاور: {template.consultantName}
+                  </p>
+                </div>
+
+                {/* دکمه‌های برجسته در هدر */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    onClick={() => setShowAiSettingsModal(true)}
+                    className={`btn-3d inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition ${
+                      aiSettings.mode.startsWith('online')
+                        ? 'bg-gradient-to-b from-sky-50 to-sky-100 hover:from-sky-100 hover:to-sky-200 text-sky-950 border-sky-300'
+                        : 'bg-gradient-to-b from-slate-100 to-slate-200 hover:from-slate-200 hover:to-slate-300 text-slate-900 border-slate-300'
+                    }`}
+                  >
+                    <Icon name={aiSettings.mode.startsWith('online') ? 'wifi' : 'wifi-off'} className={`w-4 h-4 ${aiSettings.mode.startsWith('online') ? 'text-sky-600' : 'text-amber-600'}`} />
+                    <span>
+                      {aiSettings.mode === 'online_gemini' && 'موتور AI: آنلاین (Gemini)'}
+                      {aiSettings.mode === 'online_openai' && 'موتور AI: آنلاین (OpenAI)'}
+                      {aiSettings.mode === 'offline_ollama' && 'موتور AI: آفلاین (Ollama)'}
+                      {aiSettings.mode === 'offline_local' && 'موتور AI: آفلاین (داخلی)'}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={handleExportExcel}
+                    className="btn-3d btn-3d-emerald inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white border border-emerald-400 transition"
+                  >
+                    <Icon name="file-spreadsheet" className="w-4 h-4" />
+                    <span>خروجی اکسل (Export)</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('print')}
+                    className="btn-3d btn-3d-dark inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-b from-slate-800 to-slate-950 hover:from-slate-700 hover:to-slate-900 text-white border border-slate-700 transition"
+                  >
+                    <Icon name="printer" className="w-4 h-4 text-amber-400" />
+                    <span>فرمت پرینت نهایی</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* نوار دکمه‌های انتخاب دیسیپلین در بالای صفحه */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-3.5 mt-3.5 border-t border-slate-200/70">
+                <span className="text-xs font-bold text-slate-600 ml-1">دیسیپلین فعال:</span>
+                {DISCIPLINES.map(disc => {
+                  const isActive =
+                    activeTab === 'askme'
+                      ? askDiscipline === disc.id
+                      : activeTab === 'assistants'
+                      ? selectedAssistantDisc === disc.id
+                      : cpDiscipline === disc.id;
+                  return (
+                    <button
+                      key={disc.id}
+                      onClick={() => {
+                        setCpDiscipline(disc.id);
+                        setAskDiscipline(disc.id);
+                        setSelectedAssistantDisc(disc.id);
+                        if (activeTab === 'dashboard') {
+                          setFilterDiscipline(prev => (prev === disc.id ? 'همه' : disc.id));
+                        }
+                      }}
+                      className={`btn-3d px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                        isActive
+                          ? 'btn-3d-dark bg-gradient-to-b from-slate-800 to-slate-950 text-amber-400 border-slate-700'
+                          : 'bg-gradient-to-b from-white to-slate-100 text-slate-800 border-slate-300 hover:from-amber-50 hover:to-amber-100'
+                      }`}
+                    >
+                      {disc.id}
+                    </button>
+                  );
+                })}
+              </div>
+            </header>
+
+            {/* محتوای تب‌ها */}
+            <main className="p-4 lg:p-6 flex-1 space-y-6">
+              {/* =============================================================== */}
+              {/* تب دستیارهای تخصصی مهندسی (Engineering Assistants) */}
+              {/* =============================================================== */}
+              {activeTab === 'assistants' && (() => {
+                const currentAssistant = ENGINEERING_ASSISTANTS[selectedAssistantDisc] || ENGINEERING_ASSISTANTS['سیویل و سازه'];
+                const currentMessages = assistantChats[selectedAssistantDisc] || [];
+                return (
+                  <div className="space-y-5">
+                    {/* ردیف دکمه‌های انتخاب هر دستیار مهندسی */}
+                    <div className="glass-card rounded-2xl border border-white/60 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                          <h3 className="font-bold text-sm text-slate-900">انتخاب دستیار تخصصی مهندسی</h3>
+                          <p className="text-[11px] text-slate-500">روی دکمه هر دیسیپلین کلیک کنید تا وارد فضای دستیار اختصاصی و دستورالعمل فنی آن شوید.</p>
+                        </div>
+                        <span className="text-[11px] px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold">
+                          دستیار فعال: {currentAssistant.title}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        {DISCIPLINES.map(disc => {
+                          const meta = ENGINEERING_ASSISTANTS[disc.id];
+                          const isSelected = selectedAssistantDisc === disc.id;
+                          return (
+                            <button
+                              key={disc.id}
+                              onClick={() => {
+                                setSelectedAssistantDisc(disc.id);
+                                setCpDiscipline(disc.id);
+                                setAskDiscipline(disc.id);
+                              }}
+                              className={`btn-3d p-3.5 rounded-2xl border text-right transition flex flex-col justify-between gap-2 ${
+                                isSelected
+                                  ? 'btn-3d-dark bg-gradient-to-b from-slate-800 to-slate-950 text-white border-amber-400 ring-2 ring-amber-400'
+                                  : 'bg-gradient-to-b from-white to-slate-100 hover:from-amber-50 hover:to-amber-100/70 text-slate-800 border-slate-300'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between w-full">
+                                <span className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-sm ${
+                                  isSelected ? 'bg-amber-500 text-slate-950' : 'bg-white text-slate-800 border border-slate-200'
+                                }`}>
+                                  <Icon name={meta.icon} className="w-5 h-5" />
+                                </span>
+                                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                                  isSelected ? 'bg-slate-800 text-amber-300' : 'bg-slate-200/80 text-slate-600'
+                                }`}>
+                                  {meta.badge}
+                                </span>
+                              </div>
+                              <div>
+                                <div className="font-bold text-xs">{disc.id}</div>
+                                <div className={`text-[10px] mt-0.5 line-clamp-2 leading-relaxed ${
+                                  isSelected ? 'text-slate-300' : 'text-slate-500'
+                                }`}>
+                                  {meta.description}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* فضای اصلی دستیار انتخاب‌شده: ستون دستورالعمل تخصصی + ستون گفت‌وگوی مهندسی */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                      {/* ستون دستورالعمل تخصصی (System Instruction) و سوالات آماده */}
+                      <div className="lg:col-span-5 space-y-4">
+                        <div className="glass-card rounded-2xl border border-white/60 p-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Icon name="sliders-horizontal" className="w-4 h-4 text-amber-600" />
+                              <h4 className="font-bold text-xs text-slate-900">دستورالعمل تخصصی دستیار ({selectedAssistantDisc})</h4>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => {
+                                  setAssistantInstructions(prev => ({
+                                    ...prev,
+                                    [selectedAssistantDisc]: ENGINEERING_ASSISTANTS[selectedAssistantDisc].instruction
+                                  }));
+                                  showToast('دستورالعمل تخصصی به حالت پیش‌فرض مهندسی بازنشانی شد.');
+                                }}
+                                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"
+                              >
+                                بازنشانی
+                              </button>
+                              <button
+                                onClick={() => setShowInstructionEditor(prev => !prev)}
+                                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-900"
+                              >
+                                {showInstructionEditor ? 'بستن' : 'ویرایش'}
+                              </button>
+                            </div>
+                          </div>
+
+                          <p className="text-[11px] text-slate-500 leading-relaxed">
+                            این دستورالعمل (System Instruction) نحوه تحلیل، استانداردهای مرجع و سبک پاسخ‌گویی دستیار <strong>{selectedAssistantDisc}</strong> را تعیین می‌کند و قابل ویرایش است:
+                          </p>
+
+                          {showInstructionEditor && (
+                            <textarea
+                              rows={8}
+                              value={assistantInstructions[selectedAssistantDisc] || ''}
+                              onChange={(e) =>
+                                setAssistantInstructions(prev => ({
+                                  ...prev,
+                                  [selectedAssistantDisc]: e.target.value
+                                }))
+                              }
+                              className="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          )}
+                        </div>
+
+                        <div className="glass-card rounded-2xl border border-white/60 p-4 space-y-2.5">
+                          <h4 className="font-bold text-xs text-slate-900">سوالات تخصصی پیشنهادی ({selectedAssistantDisc})</h4>
+                          <div className="space-y-2">
+                            {(currentAssistant.quickQuestions || []).map((q, idx) => (
+                              <button
+                                key={idx}
+                                onClick={() => handleAskSpecializedAssistant(q)}
+                                className="w-full text-right p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-xs leading-relaxed transition"
+                              >
+                                {q}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* ستون چت اختصاصی با دستیار دیسیپلین */}
+                      <div className="lg:col-span-7 glass-card rounded-2xl border border-white/60 flex flex-col h-[620px]">
+                        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                              <Icon name={currentAssistant.icon} className="w-5 h-5" />
+                            </span>
+                            <div>
+                              <h3 className="font-bold text-sm text-slate-900">{currentAssistant.title}</h3>
+                              <p className="text-[11px] text-slate-500">{currentAssistant.badge} — پاسخ‌گویی طبق دستورالعمل تخصصی</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-bold cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={useKnowledgeInAssistant}
+                                onChange={(e) => setUseKnowledgeInAssistant(e.target.checked)}
+                                className="w-3.5 h-3.5 accent-indigo-700"
+                              />
+                              <span>اسناد پایگاه دانش ({knowledgeDocs.filter(d => d.active).length})</span>
+                            </label>
+
+                            <button
+                              onClick={() => {
+                                setAssistantChats(prev => ({
+                                  ...prev,
+                                  [selectedAssistantDisc]: [
+                                    {
+                                      role: 'assistant',
+                                      text: `گفت‌وگو با **${currentAssistant.title}** پاک‌سازی شد. سوال تخصصی جدید خود را بپرسید.`
+                                    }
+                                  ]
+                                }));
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold"
+                            >
+                              پاک کردن چت
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+                          {currentMessages.map((msg, idx) => (
+                            <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-start' : 'justify-end'}`}>
+                              <div className={`max-w-[88%] rounded-2xl p-3.5 text-xs shadow-xs ${
+                                msg.role === 'user'
+                                  ? 'bg-slate-900 text-white rounded-tr-none'
+                                  : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
+                              }`}>
+                                <div className="text-[10px] opacity-70 mb-1 font-bold">
+                                  {msg.role === 'user' ? `پرسش شما (${selectedAssistantDisc})` : currentAssistant.title}
+                                </div>
+                                {msg.role === 'user' ? (
+                                  <div className="whitespace-pre-line leading-relaxed">{msg.text}</div>
+                                ) : (
+                                  <div
+                                    className="ai-markdown leading-relaxed"
+                                    dangerouslySetInnerHTML={{ __html: window.marked ? window.marked.parse(msg.text) : msg.text }}
+                                  />
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                          {isAssistantLoading && (
+                            <div className="text-xs text-slate-500 animate-pulse px-2">
+                              {currentAssistant.title} در حال تحلیل فنی و محاسبات مهندسی است...
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-3 border-t border-slate-200 bg-white rounded-b-2xl flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSpeechLang(prev => (prev === 'fa-IR' ? 'en-US' : 'fa-IR'))}
+                            title="تغییر زبان تشخیص گفتار (فارسی / انگلیسی)"
+                            className="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[11px] font-mono font-bold text-slate-700 shrink-0"
+                          >
+                            {speechLang === 'fa-IR' ? 'FA' : 'EN'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleVoiceDictation('assistant')}
+                            title={recordingTarget === 'assistant' ? 'توقف ضبط صوتی' : 'تبدیل گفتار به نوشتار (تایپ صوتی)'}
+                            className={`inline-flex items-center justify-center p-2.5 rounded-xl border transition shrink-0 ${
+                              recordingTarget === 'assistant'
+                                ? 'bg-rose-600 border-rose-600 text-white animate-pulse shadow-sm'
+                                : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
+                            }`}
+                          >
+                            <Icon name={recordingTarget === 'assistant' ? 'mic-off' : 'mic'} className="w-4 h-4" />
+                          </button>
+                          <input
+                            type="text"
+                            placeholder={recordingTarget === 'assistant' ? 'در حال گوش دادن به صدای شما...' : `سوال تخصصی خود را از ${currentAssistant.title} بپرسید...`}
+                            value={assistantInput}
+                            onChange={(e) => setAssistantInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !isAssistantLoading) handleAskSpecializedAssistant();
+                            }}
+                            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                          <button
+                            onClick={() => handleAskSpecializedAssistant()}
+                            disabled={isAssistantLoading || !assistantInput.trim()}
+                            className="btn-3d btn-3d-amber inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 border border-amber-300 disabled:opacity-50"
+                          >
+                            <Icon name="send" className="w-4 h-4" />
+                            <span>ارسال</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* =============================================================== */}
+              {/* تب ۱: تدوین، بررسی فنی و پایگاه دانش */}
+              {/* =============================================================== */}
+              {activeTab === 'copilot' && (
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                  {/* ستون چپ: ورودی خواسته کاربر، بارگذاری نقشه/اکسل و پایگاه دانش */}
+                  <div className="xl:col-span-6 space-y-5">
+                    <div className="glass-card rounded-2xl border border-white/60 p-5 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-bold text-sm text-slate-900">شرح خواسته و مسئله فنی پیش از ارسال به مشاور</h3>
+                        <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-bold">
+                          {cpDiscipline}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">شماره TQ (TQ No.)</label>
+                          <input
+                            type="text"
+                            value={cpTqNumber}
+                            onChange={(e) => setCpTqNumber(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">شماره نقشه (Ref. Dwg.)</label>
+                          <input
+                            type="text"
+                            placeholder="مثلاً DWG-STR-001"
+                            value={cpDrawingRef}
+                            onChange={(e) => setCpDrawingRef(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">علت بروز (Caused By)</label>
+                          <select
+                            value={cpCausedBy}
+                            onChange={(e) => setCpCausedBy(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                          >
+                            <option value="Design">Design (طراحی)</option>
+                            <option value="Manufacturing">Manufacturing (ساخت)</option>
+                            <option value="Transportation">Transportation (حمل)</option>
+                            <option value="Storage">Storage (انبارش)</option>
+                            <option value="Erection">Erection (نصب)</option>
+                            <option value="Test">Test (تست)</option>
+                            <option value="Commissioning">Commissioning (راه‌اندازی)</option>
+                            <option value="Others">Others (سایر)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">واحد (Unit No.)</label>
+                          <input
+                            type="text"
+                            placeholder="مثلاً Unit-100"
+                            value={cpUnitNo}
+                            onChange={(e) => setCpUnitNo(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">سیستم (System)</label>
+                          <input
+                            type="text"
+                            placeholder="مثلاً Piping / Foundation"
+                            value={cpSystem}
+                            onChange={(e) => setCpSystem(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">اولویت</label>
+                          <select
+                            value={cpPriority}
+                            onChange={(e) => setCpPriority(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                          >
+                            <option value="عادی">عادی</option>
+                            <option value="متوسط">متوسط</option>
+                            <option value="بالا">بالا</option>
+                            <option value="فوری">فوری</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                          <label className="block text-[11px] font-bold text-slate-600">
+                            مسئله، مغایرت یا پیشنهادی که می‌خواهید بررسی شود:
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setSpeechLang(prev => (prev === 'fa-IR' ? 'en-US' : 'fa-IR'))}
+                              title="تغییر زبان تشخیص گفتار (فارسی / انگلیسی)"
+                              className="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[10px] font-mono font-bold text-slate-700"
+                            >
+                              {speechLang === 'fa-IR' ? 'FA' : 'EN'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleVoiceDictation('draft')}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${
+                                recordingTarget === 'draft'
+                                  ? 'bg-rose-600 border-rose-600 text-white animate-pulse shadow-xs'
+                                  : 'bg-slate-100 hover:bg-amber-50 border-slate-300 text-slate-800'
+                              }`}
+                            >
+                              <Icon name={recordingTarget === 'draft' ? 'mic-off' : 'mic'} className="w-3.5 h-3.5" />
+                              <span>{recordingTarget === 'draft' ? 'توقف ضبط صوتی' : 'تبدیل گفتار به نوشتار'}</span>
+                            </button>
+                          </div>
+                        </div>
+                        <textarea
+                          rows={5}
+                          placeholder={
+                            recordingTarget === 'draft'
+                              ? 'در حال گوش دادن به صدای شما... شرح مسئله یا مغایرت را بیان کنید...'
+                              : 'موضوع را به زبان ساده شرح دهید تا هم صحت فنی آن بررسی شود و هم متن رسمی TQ تدوین گردد...'
+                          }
+                          value={cpUserDraft}
+                          onChange={(e) => setCpUserDraft(e.target.value)}
+                          className={`w-full rounded-xl border p-3 text-xs leading-relaxed outline-none transition ${
+                            recordingTarget === 'draft'
+                              ? 'border-rose-400 ring-2 ring-rose-200 bg-rose-50/20'
+                              : 'border-slate-300 focus:ring-2 focus:ring-amber-500'
+                          }`}
+                        />
+                      </div>
+
+                      {/* باکس بارگذاری نقشه اتوکد، شیت یا فایل اکسل */}
+                      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-800">
+                            بارگذاری نقشه اتوکد (.DXF / .DWG)، شیت یا فایل اکسل (.XLSX / .CSV)
+                          </span>
+                          <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">
+                            <Icon name="upload" className="w-3.5 h-3.5 text-amber-600" />
+                            <span>انتخاب فایل</span>
+                            <input
+                              type="file"
+                              accept=".dxf,.dwg,.xlsx,.xls,.csv,.png,.jpg,.jpeg,.pdf"
+                              onChange={handleDrawingOrExcelUpload}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                        {uploadedDrawing && (
+                          <div className="text-[11px] text-slate-700 bg-white rounded-lg p-2 border border-slate-200">
+                            {uploadedDrawing.summary}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        <button
+                          onClick={handleTechnicalReview}
+                          disabled={isAiLoading}
+                          className="btn-3d btn-3d-dark flex-1 min-w-[170px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-gradient-to-b from-slate-800 to-slate-950 hover:from-slate-700 hover:to-slate-900 text-white border border-slate-700 transition disabled:opacity-50"
+                        >
+                          <Icon name="shield-check" className="w-4 h-4 text-amber-400" />
+                          <span>{isAiLoading && aiLoadingMode === 'review' ? 'در حال بررسی...' : 'بررسی فنی و انطباق'}</span>
+                        </button>
+
+                        <button
+                          onClick={handleDraftFormalTQ}
+                          disabled={isAiLoading}
+                          className="btn-3d btn-3d-amber flex-1 min-w-[170px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 border border-amber-300 transition disabled:opacity-50"
+                        >
+                          <Icon name="file-text" className="w-4 h-4" />
+                          <span>{isAiLoading && aiLoadingMode === 'draft' ? 'در حال تدوین...' : 'تدوین پیش‌نویس TQ'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* پایگاه دانش فنی و مقررات */}
+                    <div className="glass-card rounded-2xl border border-white/60 p-5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="font-bold text-sm text-slate-900">پایگاه دانش فنی و اسناد مرجع</h3>
+                          <p className="text-[11px] text-slate-500">
+                            فایل‌های PDF، Word، Excel یا متن خود را آپلود کنید تا در بررسی‌ها و «از من بپرس» استفاده شوند.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => setShowPasteKnowledgeModal(true)}
+                            className="btn-3d px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-b from-white to-slate-100 hover:from-slate-50 hover:to-slate-200 text-slate-800 border border-slate-300"
+                          >
+                            + درج متن
+                          </button>
+                          <label className="btn-3d cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-600 hover:to-indigo-800 text-white border border-indigo-400">
+                            <Icon name="folder-plus" className="w-3.5 h-3.5" />
+                            <span>{isKnowledgeParsing ? 'در حال خواندن...' : 'آپلود سند'}</span>
+                            <input
+                              type="file"
+                              multiple
+                              accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.md,.json,.png,.jpg,.jpeg"
+                              onChange={handleKnowledgeFilesUpload}
+                              disabled={isKnowledgeParsing}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      {knowledgeParseStatus && (
+                        <div className="text-xs text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg">
+                          {knowledgeParseStatus}
+                        </div>
+                      )}
+
+                      {knowledgeDocs.length === 0 ? (
+                        <div className="text-xs text-slate-500 bg-slate-50 rounded-xl p-4 text-center border border-slate-100">
+                          هنوز سندی در پایگاه دانش بارگذاری نشده است.
+                        </div>
+                      ) : (
+                        <div className="space-y-2 max-h-52 overflow-y-auto">
+                          {knowledgeDocs.map(doc => (
+                            <div
+                              key={doc.id}
+                              className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs"
+                            >
+                              <label className="flex items-center gap-2 cursor-pointer min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={doc.active}
+                                  onChange={() => toggleKnowledgeDocActive(doc.id)}
+                                  className="w-4 h-4 accent-slate-900"
+                                />
+                                <span className="font-bold text-slate-800 truncate">{doc.title}</span>
+                                <span className="text-[10px] text-slate-500 shrink-0">({doc.charCount.toLocaleString()} کاراکتر)</span>
+                              </label>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  onClick={() => setPreviewKnowledgeDoc(doc)}
+                                  className="px-2 py-1 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[11px]"
+                                >
+                                  متن
+                                </button>
+                                <button
+                                  onClick={() => removeKnowledgeDoc(doc.id)}
+                                  className="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px]"
+                                >
+                                  حذف
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ستون راست: نتیجه بررسی فنی و پیش‌نویس تدوین‌شده TQ */}
+                  <div className="xl:col-span-6 space-y-5">
+                    <div className="glass-card rounded-2xl border border-white/60 p-5 space-y-3">
+                      <h3 className="font-bold text-sm text-slate-900">نتیجه بررسی فنی و انطباق</h3>
+                      {aiValidationResult ? (
+                        <div
+                          className="ai-markdown text-xs bg-slate-50 rounded-xl p-4 border border-slate-200 max-h-72 overflow-y-auto"
+                          dangerouslySetInnerHTML={{ __html: window.marked ? window.marked.parse(aiValidationResult) : aiValidationResult }}
+                        />
+                      ) : (
+                        <div className="text-xs text-slate-400 bg-slate-50 rounded-xl p-6 text-center border border-slate-100">
+                          پس از زدن دکمه «بررسی فنی و انطباق»، نتیجه تحلیل و استناد به اسناد در اینجا نمایش داده می‌شود.
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="glass-card rounded-2xl border border-white/60 p-5 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-bold text-sm text-slate-900">پیش‌نویس تدوین‌شده TQ</h3>
+                        <button
+                          onClick={handleSaveTqToRegister}
+                          className="btn-3d btn-3d-emerald inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white border border-emerald-400"
+                        >
+                          <Icon name="save" className="w-3.5 h-3.5" />
+                          <span>ثبت در لیست TQها</span>
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">عنوان / موضوع TQ</label>
+                        <input
+                          type="text"
+                          value={aiDraftedTq.subject}
+                          onChange={(e) => setAiDraftedTq({ ...aiDraftedTq, subject: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">شرح مهندسی مسئله</label>
+                        <textarea
+                          rows={3}
+                          value={aiDraftedTq.description}
+                          onChange={(e) => setAiDraftedTq({ ...aiDraftedTq, description: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 p-3 text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">پیشنهاد اجرایی / راه‌حل</label>
+                        <textarea
+                          rows={2}
+                          value={aiDraftedTq.proposedSolution}
+                          onChange={(e) => setAiDraftedTq({ ...aiDraftedTq, proposedSolution: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 p-3 text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* =============================================================== */}
+              {/* تب ۲: بخش «از من بپرس» تخصصی مهندسی و استخراج از اسناد */}
+              {/* =============================================================== */}
+              {activeTab === 'askme' && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* ستون چپ: باکس چت و پرسش مهندسی */}
+                  <div className="lg:col-span-8 glass-card rounded-2xl border border-white/60 flex flex-col h-[620px]">
+                    <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-8 h-8 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center">
+                          <Icon name="bot" className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <h3 className="font-bold text-sm text-slate-900">مشاور هوشمند مهندسی ({askDiscipline})</h3>
+                          <p className="text-[11px] text-slate-500">پاسخ‌گویی مستقل به سوالات مهندسی و امکان استناد اختیاری به اسناد آپلودی</p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-bold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={useKnowledgeInAskMe}
+                            onChange={(e) => setUseKnowledgeInAskMe(e.target.checked)}
+                            className="w-3.5 h-3.5 accent-indigo-700"
+                          />
+                          <span>استفاده از فایل‌های آپلودشده ({knowledgeDocs.filter(d => d.active).length})</span>
+                        </label>
+
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+                          <Icon name="file-plus" className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>آپلود فایل</span>
+                          <input
+                            type="file"
+                            multiple
+                            accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.md,.json,.png,.jpg,.jpeg"
+                            onChange={(e) => {
+                              setUseKnowledgeInAskMe(true);
+                              handleKnowledgeFilesUpload(e);
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+                      {askChatHistory.map((msg, idx) => (
+                        <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-start' : 'justify-end'}`}>
+                          <div className={`max-w-[88%] rounded-2xl p-3.5 text-xs shadow-xs ${
+                            msg.role === 'user'
+                              ? 'bg-slate-900 text-white rounded-tr-none'
+                              : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
+                          }`}>
+                            <div className="text-[10px] opacity-70 mb-1 font-bold">
+                              {msg.role === 'user' ? `پرسش شما (${msg.discipline})` : `پاسخ مهندسی (${msg.discipline})`}
+                            </div>
+                            {msg.role === 'user' ? (
+                              <div className="whitespace-pre-line leading-relaxed">{msg.text}</div>
+                            ) : (
+                              <div
+                                className="ai-markdown leading-relaxed"
+                                dangerouslySetInnerHTML={{ __html: window.marked ? window.marked.parse(msg.text) : msg.text }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      {isAskLoading && (
+                        <div className="text-xs text-slate-500 animate-pulse px-2">در حال تحلیل سوال و تدوین پاسخ مهندسی...</div>
+                      )}
+                    </div>
+
+                    <div className="p-3 border-t border-slate-200 bg-white rounded-b-2xl flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSpeechLang(prev => (prev === 'fa-IR' ? 'en-US' : 'fa-IR'))}
+                        title="تغییر زبان تشخیص گفتار (فارسی / انگلیسی)"
+                        className="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[11px] font-mono font-bold text-slate-700 shrink-0"
+                      >
+                        {speechLang === 'fa-IR' ? 'FA' : 'EN'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleVoiceDictation('askme')}
+                        title={recordingTarget === 'askme' ? 'توقف ضبط صوتی' : 'تبدیل گفتار به نوشتار (تایپ صوتی)'}
+                        className={`inline-flex items-center justify-center p-2.5 rounded-xl border transition shrink-0 ${
+                          recordingTarget === 'askme'
+                            ? 'bg-rose-600 border-rose-600 text-white animate-pulse shadow-sm'
+                            : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
+                        }`}
+                      >
+                        <Icon name={recordingTarget === 'askme' ? 'mic-off' : 'mic'} className="w-4 h-4" />
+                      </button>
+                      <input
+                        type="text"
+                        placeholder={recordingTarget === 'askme' ? 'در حال گوش دادن به صدای شما...' : `سوال مهندسی خود را در زمینه ${askDiscipline} بنویسید...`}
+                        value={askInput}
+                        onChange={(e) => setAskInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !isAskLoading) handleAskEngineeringQuestion();
+                        }}
+                        className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                      <button
+                        onClick={() => handleAskEngineeringQuestion()}
+                        disabled={isAskLoading || !askInput.trim()}
+                        className="btn-3d btn-3d-amber inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 border border-amber-300 disabled:opacity-50"
+                      >
+                        <Icon name="send" className="w-4 h-4" />
+                        <span>ارسال</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ستون راست: پرسش‌های پیشنهادی هر دیسیپلین */}
+                  <div className="lg:col-span-4 space-y-4">
+                    <div className="glass-card rounded-2xl border border-white/60 p-4 space-y-3">
+                      <h4 className="font-bold text-xs text-slate-900">پرسش‌های نمونه ({askDiscipline})</h4>
+                      <div className="space-y-2">
+                        {(ENGINEERING_PROMPTS[askDiscipline] || ENGINEERING_PROMPTS['سیویل و سازه']).map((q, i) => (
+                          <button
+                            key={i}
+                            onClick={() => handleAskEngineeringQuestion(q)}
+                            className="w-full text-right p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-xs leading-relaxed transition"
+                          >
+                            {q}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* =============================================================== */}
+              {/* تب ۳: داشبورد مدیریتی و لیست پرسش‌های فنی (TQ Register) */}
+              {/* =============================================================== */}
+              {activeTab === 'dashboard' && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="glass-card rounded-2xl border border-white/60 p-4">
+                      <div className="text-xs text-slate-500">کل پرسش‌های فنی</div>
+                      <div className="text-2xl font-black text-slate-900 mt-1">{stats.total}</div>
+                    </div>
+                    <div className="glass-card rounded-2xl border border-white/60 p-4">
+                      <div className="text-xs text-slate-500">پاسخ داده شده</div>
+                      <div className="text-2xl font-black text-emerald-600 mt-1">{stats.answered}</div>
+                    </div>
+                    <div className="glass-card rounded-2xl border border-white/60 p-4">
+                      <div className="text-xs text-slate-500">در انتظار بررسی / پاسخ</div>
+                      <div className="text-2xl font-black text-amber-600 mt-1">{stats.pending}</div>
+                    </div>
+                    <div className="glass-card rounded-2xl border border-white/60 p-4">
+                      <div className="text-xs text-slate-500">اولویت بالا و فوری</div>
+                      <div className="text-2xl font-black text-rose-600 mt-1">{stats.urgent}</div>
+                    </div>
+                  </div>
+
+                  <div className="glass-card rounded-2xl border border-white/60 p-4 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <input
+                        type="text"
+                        placeholder="جستجو بر اساس شماره TQ، موضوع یا شماره نقشه..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="flex-1 min-w-[220px] rounded-xl border border-slate-300 px-3.5 py-2 text-xs"
+                      />
+                      <select
+                        value={filterDiscipline}
+                        onChange={(e) => setFilterDiscipline(e.target.value)}
+                        className="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                      >
+                        <option value="همه">همه دیسیپلین‌ها</option>
+                        {DISCIPLINES.map(d => (
+                          <option key={d.id} value={d.id}>{d.id}</option>
+                        ))}
+                      </select>
+                      <select
+                        value={filterStatus}
+                        onChange={(e) => setFilterStatus(e.target.value)}
+                        className="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                      >
+                        <option value="همه">همه وضعیت‌ها</option>
+                        <option value="پاسخ داده شده">پاسخ داده شده</option>
+                        <option value="در انتظار تایید مشاور">در انتظار تایید مشاور</option>
+                        <option value="در حال بررسی فنی">در حال بررسی فنی</option>
+                      </select>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs text-right border-collapse">
+                        <thead>
+                          <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th className="p-3">شماره TQ</th>
+                            <th className="p-3">دیسیپلین</th>
+                            <th className="p-3">موضوع</th>
+                            <th className="p-3">شماره نقشه</th>
+                            <th className="p-3">تاریخ</th>
+                            <th className="p-3">وضعیت</th>
+                            <th className="p-3 text-center">عملیات</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredTqs.map(item => (
+                            <tr key={item.id} className="hover:bg-slate-50">
+                              <td className="p-3 font-mono font-bold text-slate-900">{item.tqNumber}</td>
+                              <td className="p-3">{item.discipline}</td>
+                              <td className="p-3 font-medium max-w-xs truncate">{item.subject}</td>
+                              <td className="p-3 font-mono text-[11px]">{item.drawingRef}</td>
+                              <td className="p-3 font-mono text-[11px]">{item.date}</td>
+                              <td className="p-3">
+                                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                                  item.status === 'پاسخ داده شده'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-amber-100 text-amber-800'
+                                }`}>
+                                  {item.status}
+                                </span>
+                              </td>
+                              <td className="p-3 text-center">
+                                <button
+                                  onClick={() => {
+                                    setSelectedTq(item);
+                                    setActiveTab('print');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800"
+                                >
+                                  فرم پرینت
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* =============================================================== */}
+              {/* تب ۴: قالب اصلی شرکت و سربرگ فرم (مطابق فرمت Damavand / Sazeh) */}
+              {/* =============================================================== */}
+              {activeTab === 'template' && (
+                <div className="glass-card rounded-2xl border border-white/60 p-6 max-w-4xl space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">تنظیمات قالب اصلی فرم پرسش فنی (DAMAVAND PETROCHEMICAL / SAZEH)</h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5">اطلاعات زیر مستقیماً در جدول رسمی A4 فرم Technical Query درج می‌شود.</p>
+                    </div>
+                    <button
+                      onClick={() => setActiveTab('print')}
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950"
+                    >
+                      مشاهده پیش‌نمایش فرم اصلی
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">نام کارفرما (Owner / Client)</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={template.clientName}
+                        onChange={(e) => setTemplate({ ...template, clientName: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">نام پروژه (Project Title)</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={template.projectName}
+                        onChange={(e) => setTemplate({ ...template, projectName: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">مهندسان مشاور / پیمانکار EPC</label>
+                      <input
+                        type="text"
+                        value={template.companyName}
+                        onChange={(e) => setTemplate({ ...template, companyName: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">نام پیمانکار جزء (Sub-Contractor)</label>
+                      <input
+                        type="text"
+                        value={template.subContractorName || ''}
+                        onChange={(e) => setTemplate({ ...template, subContractorName: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block font-bold text-slate-700 mb-1">متن ثابت انتهای بخش شرح استعلام</label>
+                      <input
+                        type="text"
+                        value={template.footerNote}
+                        onChange={(e) => setTemplate({ ...template, footerNote: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      onClick={() => {
+                        setTemplate(DEFAULT_TEMPLATE);
+                        showToast('قالب رسمی پتروشیمی دماوند / مهندسان مشاور سازه اعمال شد.');
+                      }}
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800"
+                    >
+                      بازنشانی به فرمت رسمی دماوند / سازه
+                    </button>
+                    <button
+                      onClick={() => showToast('تنظیمات قالب اصلی ذخیره شد.')}
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white"
+                    >
+                      ذخیره قالب
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* =============================================================== */}
+              {/* تب ۵: پیش‌نمایش و پرینت رسمی فرم A4 (مطابق دقیق TQ FORMAT1.docx) */}
+              {/* =============================================================== */}
+              {activeTab === 'print' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 no-print">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-bold text-slate-700">انتخاب سند جهت چاپ:</span>
+                      <select
+                        value={selectedTq?.id || ''}
+                        onChange={(e) => {
+                          const found = tqs.find(t => t.id === e.target.value);
+                          if (found) setSelectedTq(found);
+                        }}
+                        className="rounded-xl border border-slate-300 px-3 py-2 bg-white"
+                      >
+                        {tqs.map(t => (
+                          <option key={t.id} value={t.id}>{t.tqNumber} — {t.subject}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <button
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white"
+                    >
+                      <Icon name="printer" className="w-4 h-4 text-amber-400" />
+                      <span>چاپ فرم (Print / PDF)</span>
+                    </button>
+                  </div>
+
+                  {selectedTq && (
+                    <div id="printable-tq-sheet" dir="ltr" className="bg-white border border-black p-3 max-w-[210mm] mx-auto text-[10.5px] text-black shadow-md font-sans">
+                      <table className="w-full border-collapse border border-black text-left table-fixed">
+                        <colgroup>
+                          <col style={{ width: '4%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '9%' }} />
+                          <col style={{ width: '12%' }} />
+                          <col style={{ width: '12%' }} />
+                        </colgroup>
+                        <tbody>
+                          {/* ردیف سربرگ اصلی عیناً مطابق فایل TQ FORMAT1.docx */}
+                          <tr>
+                            <td colSpan={2} className="border border-black p-1.5 align-middle text-center">
+                              <div className="flex items-center justify-center gap-1.5">
+                                <svg width="34" height="34" viewBox="0 0 40 40" className="shrink-0">
+                                  <path d="M4 4 H36 V22 L28 14 L22 20 M36 36 H4 V18 L12 26 L18 20" fill="none" stroke="#15803d" strokeWidth="4.2" strokeLinecap="square" />
+                                </svg>
+                                <div className="leading-tight text-right" dir="rtl">
+                                  <div className="font-bold text-[8.5px] text-green-800">مهندسان مشاور سازه</div>
+                                  <div className="font-black text-[11px] tracking-widest text-green-700" dir="ltr">SAZEH</div>
+                                  <div className="text-[7px] text-green-700" dir="ltr">Consultants</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td colSpan={7} className="border border-black p-2 text-center align-middle">
+                              <div className="font-black text-[13px] tracking-wide">
+                                DAMAVAND PETROCHEMICAL CO.
+                              </div>
+                              <div className="font-bold text-[11.5px] mt-0.5">
+                                Petrochemical Zone Phase II (Assaloyeh)
+                              </div>
+                              <div className="font-black text-[12.5px] mt-1">
+                                Technical Query (TQ)
+                              </div>
+                            </td>
+                            <td colSpan={2} className="border border-black p-1.5 text-center align-middle">
+                              <div className="flex items-center justify-center">
+                                <svg width="42" height="38" viewBox="0 0 60 54">
+                                  <path d="M30 2 C26 10 20 13 22 21 C18 18 17 13 18 9 C13 14 14 23 23 26 L37 26 C46 23 47 14 42 9 C43 13 42 18 38 21 C40 13 34 10 30 2 Z" fill="#dc2626" />
+                                  <rect x="21" y="28" width="18" height="3.5" fill="#111827" />
+                                  <path d="M12 48 C6 48 5 39 12 39 C16 39 17 43 22 43 C26 43 27 36 30 33 C33 36 34 43 38 43 C43 43 44 39 48 39 C55 39 54 48 48 48 C43 48 41 44 36 44 C33 44 32 47 30 49 C28 47 27 44 24 44 C19 44 17 48 12 48 Z" fill="#111827" />
+                                </svg>
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۱ بخش Sub Contractor: TQ No. | Date | Sub-Contractor | موضوع */}
+                          <tr>
+                            <td rowSpan={9} className="border border-black p-1 text-center font-bold align-middle">
+                              <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }} className="mx-auto whitespace-nowrap">
+                                Sub Contractor
+                              </div>
+                            </td>
+                            <td colSpan={2} className="border border-black p-1.5 align-top">
+                              <span className="font-semibold">TQ No. :</span> <span className="font-mono">{selectedTq.tqNumber}</span>
+                            </td>
+                            <td className="border border-black p-1.5 align-top">
+                              <span className="font-semibold">Date:</span> <span className="font-mono">{selectedTq.date}</span>
+                            </td>
+                            <td colSpan={3} className="border border-black p-1.5 align-top">
+                              <span className="font-semibold">Sub-Contractor:</span> <span>{template.subContractorName || ''}</span>
+                            </td>
+                            <td colSpan={4} dir="rtl" className="border border-black p-1.5 text-right align-top">
+                              <span className="font-semibold">موضوع:</span> <span>{selectedTq.subject}</span>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۲: Unit No. | Ref. Dwg. | System */}
+                          <tr>
+                            <td colSpan={2} className="border border-black p-1.5 align-top">
+                              <span className="font-semibold">Unit No. :</span> <span className="font-mono">{selectedTq.unitNo || ''}</span>
+                            </td>
+                            <td colSpan={7} className="border border-black p-1.5 align-top">
+                              <span className="font-semibold">Ref. Dwg.</span> <span className="font-mono">{selectedTq.drawingRef}</span>
+                            </td>
+                            <td className="border border-black p-1.5 align-top">
+                              <span className="font-semibold">System:</span> <span>{selectedTq.system || ''}</span>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۳: Discipline */}
+                          <tr>
+                            <td colSpan={2} className="border border-black p-1.5 font-semibold align-middle">
+                              Discipline:
+                            </td>
+                            <td colSpan={8} className="border border-black p-1.5 align-middle">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                <span>{selectedTq.discipline === 'سیویل و سازه' ? '■' : '□'} Civil</span>
+                                <span>{selectedTq.discipline === 'مکانیکال' ? '■' : '□'} Mechanical</span>
+                                <span>{selectedTq.discipline === 'برق' ? '■' : '□'} Electrical</span>
+                                <span>{selectedTq.discipline === 'QC' ? '■' : '□'} QC</span>
+                                <span>{selectedTq.discipline === 'ابزار دقیق' ? '■' : '□'} I&amp;C</span>
+                                <span>{selectedTq.discipline === 'معماری' ? '■' : '□'} Others</span>
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۴: Caused By */}
+                          <tr>
+                            <td colSpan={2} className="border border-black p-1.5 font-semibold align-middle">
+                              Caused By :
+                            </td>
+                            <td colSpan={8} className="border border-black p-1.5 align-middle">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px]">
+                                <span>{(selectedTq.causedBy || 'Design') === 'Design' ? '■' : '□'} Design</span>
+                                <span>{selectedTq.causedBy === 'Manufacturing' ? '■' : '□'} Manufacturing</span>
+                                <span>{selectedTq.causedBy === 'Transportation' ? '■' : '□'} Transportation</span>
+                                <span>{selectedTq.causedBy === 'Storage' ? '■' : '□'} Storage</span>
+                                <span>{selectedTq.causedBy === 'Erection' ? '■' : '□'} Erection</span>
+                                <span>{selectedTq.causedBy === 'Test' ? '■' : '□'} Test</span>
+                                <span>{selectedTq.causedBy === 'Commissioning' ? '■' : '□'} Commissioning</span>
+                                <span>{selectedTq.causedBy === 'Others' ? '■' : '□'} Others ……...</span>
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۵: عنوان Query Description */}
+                          <tr>
+                            <td colSpan={10} className="border border-black p-1.5 font-semibold">
+                              Query Description (Attach Sketch And/Or Additional Page If Required) :
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۶: متن شرح استعلام + عبارت ثابت فارسی */}
+                          <tr>
+                            <td colSpan={10} dir="rtl" className="border border-black p-2 text-right align-top">
+                              <div className="min-h-[75px] whitespace-pre-line leading-relaxed">{selectedTq.description}</div>
+                              <div className="mt-3 font-semibold">
+                                لذا خواهشمند است پس از بررسی موارد فوق در این خصوص ارائه طریق فرمائید .
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۷: عنوان Proposal */}
+                          <tr>
+                            <td colSpan={10} className="border border-black p-1.5 font-semibold">
+                              Proposal :
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۸: متن Proposal */}
+                          <tr>
+                            <td colSpan={10} dir="rtl" className="border border-black p-2 text-right align-top">
+                              <div className="min-h-[60px] whitespace-pre-line leading-relaxed">{selectedTq.proposedSolution || ''}</div>
+                            </td>
+                          </tr>
+
+                          {/* ردیف ۹: امضاهای Sub Contractor و EPC */}
+                          <tr>
+                            <td colSpan={4} className="border border-black p-1.5 h-14 align-top text-[9.5px]">
+                              Sub Contractor Engineer Signature/Date:
+                            </td>
+                            <td colSpan={3} className="border border-black p-1.5 h-14 align-top text-[9.5px]">
+                              Sub Contractor Site Manager Signature/Date :
+                            </td>
+                            <td colSpan={3} className="border border-black p-1.5 h-14 align-top text-[9.5px]">
+                              EPC Contractor Sinature/Data :
+                            </td>
+                          </tr>
+
+                          {/* بخش دوم: Field Engineering */}
+                          <tr>
+                            <td rowSpan={4} className="border border-black p-1 text-center font-bold align-middle">
+                              <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }} className="mx-auto whitespace-nowrap">
+                                Field Engineering
+                              </div>
+                            </td>
+                            <td colSpan={10} className="border border-black p-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                <span>{selectedTq.fieldEngStatus === 'Accept' ? '■' : '□'} Acccept</span>
+                                <span>{selectedTq.fieldEngStatus === 'Reject' ? '■' : '□'} Reject</span>
+                                <span>□ Time Impact</span>
+                                <span>□ No Time Impact</span>
+                                <span>□ Cost Impact</span>
+                                <span>□ No Cost Impact</span>
+                              </div>
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td colSpan={10} className="border border-black p-1.5 font-semibold">
+                              Approved Solution (Attach Sketch And/Or Additional Page If Required) :
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td colSpan={10} dir="rtl" className="border border-black p-2 text-right align-top">
+                              <div className="min-h-[55px] whitespace-pre-line leading-relaxed">{selectedTq.fieldEngSolution || ''}</div>
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td colSpan={5} className="border border-black p-1.5 h-14 align-top text-[9.5px]">
+                              Field Engineer Signature/Date :
+                            </td>
+                            <td colSpan={5} className="border border-black p-1.5 h-14 align-top text-[9.5px]">
+                              Head of Field Engineering Signature/Date :
+                            </td>
+                          </tr>
+
+                          {/* بخش سوم: Owner or His Representative in Supervision Team */}
+                          <tr>
+                            <td rowSpan={4} className="border border-black p-1 text-center font-bold align-middle">
+                              <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }} className="mx-auto text-[9px] leading-tight">
+                                Owner or His Representative in  Supervision Team
+                              </div>
+                            </td>
+                            <td colSpan={10} className="border border-black p-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                <span>{(selectedTq.ownerStatus === 'Accept' || selectedTq.status === 'پاسخ داده شده') ? '■' : '□'} Acccept</span>
+                                <span>{selectedTq.ownerStatus === 'Reject' ? '■' : '□'} Reject</span>
+                                <span>□ Time Impact</span>
+                                <span>□ No Time Impact</span>
+                                <span>□ Cost Impact</span>
+                                <span>□ No Cost Impact</span>
+                              </div>
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td colSpan={10} className="border border-black p-1.5 font-semibold">
+                              Approved Solution (Attach Sketch And/Or Additional Page If Required) :
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td colSpan={10} dir="rtl" className="border border-black p-2 text-right align-top">
+                              <div className="min-h-[55px] whitespace-pre-line leading-relaxed">{selectedTq.consultantResponse || ''}</div>
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td colSpan={10} className="border border-black p-1.5 h-14 align-top text-[9.5px]">
+                              Owner Executive Manager or His Representative in Supervision Team Signature/Date :
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+            </main>
+          </div>
+
+          {/* ================================================================= */}
+          {/* مودال درج مستقیم متن در پایگاه دانش */}
+          {/* ================================================================= */}
+          {showPasteKnowledgeModal && (
+            <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-sm text-slate-900">افزودن متن آیین‌نامه یا سند به پایگاه دانش</h3>
+                  <button onClick={() => setShowPasteKnowledgeModal(false)} className="text-slate-400 hover:text-slate-700">
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="عنوان سند (مثلاً مبحث نهم - بخش میلگردگذاری)"
+                  value={pasteDocTitle}
+                  onChange={(e) => setPasteDocTitle(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+                <textarea
+                  rows={6}
+                  placeholder="متن مورد نظر را اینجا پیست کنید..."
+                  value={pasteDocContent}
+                  onChange={(e) => setPasteDocContent(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 p-3 text-xs"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    onClick={() => setShowPasteKnowledgeModal(false)}
+                    className="px-3 py-2 rounded-xl text-xs bg-slate-100 text-slate-700"
+                  >
+                    انصراف
+                  </button>
+                  <button
+                    onClick={handleAddPastedKnowledge}
+                    className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white"
+                  >
+                    ذخیره در دانش
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================================================================= */}
+          {/* مودال پیش‌نمایش متن استخراج‌شده از سند */}
+          {/* ================================================================= */}
+          {previewKnowledgeDoc && (
+            <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+              <div className="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-3 max-h-[85vh] flex flex-col">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 className="font-bold text-sm text-slate-900">متن استخراج‌شده: {previewKnowledgeDoc.title}</h3>
+                  <button onClick={() => setPreviewKnowledgeDoc(null)} className="text-slate-400 hover:text-slate-700">
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto bg-slate-50 rounded-xl p-3 text-xs whitespace-pre-line border border-slate-200">
+                  {previewKnowledgeDoc.content}
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => setPreviewKnowledgeDoc(null)}
+                    className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white"
+                  >
+                    بستن پیش‌نمایش
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================================================================= */}
+          {/* مودال تنظیمات موتور هوش مصنوعی (آنلاین اینترنتی / آفلاین محلی) */}
+          {/* ================================================================= */}
+          {showAiSettingsModal && (
+            <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+              <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                      <Icon name="cpu" className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="font-bold text-base text-slate-900">تنظیمات موتور هوش مصنوعی (آنلاین یا آفلاین)</h3>
+                      <p className="text-[11px] text-slate-500">انتخاب نحوه پردازش بخش «از من بپرس» و تحلیل اسناد پروژه</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowAiSettingsModal(false)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* انتخاب حالت اتصال */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    onClick={() => setAiSettings({ ...aiSettings, mode: 'online_gemini' })}
+                    className={`p-3 rounded-xl border text-right transition ${
+                      aiSettings.mode === 'online_gemini'
+                        ? 'bg-sky-50 border-sky-600 ring-1 ring-sky-600'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-bold text-xs text-slate-900">
+                      <span>۱. آنلاین اینترنتی (Gemini API)</span>
+                      <Icon name="wifi" className="w-4 h-4 text-sky-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">درک عمیق فایل‌ها و پاسخ‌گویی هوشمند با کلید Google Gemini</p>
+                  </button>
+
+                  <button
+                    onClick={() => setAiSettings({ ...aiSettings, mode: 'online_openai' })}
+                    className={`p-3 rounded-xl border text-right transition ${
+                      aiSettings.mode === 'online_openai'
+                        ? 'bg-sky-50 border-sky-600 ring-1 ring-sky-600'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-bold text-xs text-slate-900">
+                      <span>۲. آنلاین (OpenAI / OpenRouter)</span>
+                      <Icon name="globe" className="w-4 h-4 text-sky-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">اتصال به مدل‌های GPT یا هر سرور سازگار با OpenAI</p>
+                  </button>
+
+                  <button
+                    onClick={() => setAiSettings({ ...aiSettings, mode: 'offline_ollama' })}
+                    className={`p-3 rounded-xl border text-right transition ${
+                      aiSettings.mode === 'offline_ollama'
+                        ? 'bg-amber-50 border-amber-600 ring-1 ring-amber-600'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-bold text-xs text-slate-900">
+                      <span>۳. آفلاین محلی (Ollama روی سیستم)</span>
+                      <Icon name="hard-drive" className="w-4 h-4 text-amber-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">اجرای مدل هوش مصنوعی روی کامپیوتر/سرور شرکت بدون اینترنت</p>
+                  </button>
+
+                  <button
+                    onClick={() => setAiSettings({ ...aiSettings, mode: 'offline_local' })}
+                    className={`p-3 rounded-xl border text-right transition ${
+                      aiSettings.mode === 'offline_local'
+                        ? 'bg-amber-50 border-amber-600 ring-1 ring-amber-600'
+                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-bold text-xs text-slate-900">
+                      <span>۴. آفلاین داخلی (بدون نیاز به برنامه)</span>
+                      <Icon name="wifi-off" className="w-4 h-4 text-amber-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">استخراج مستقیم جملات پاسخ از دل فایل‌های آپلودشده</p>
+                  </button>
+                </div>
+
+                {/* فیلدهای پیکربندی بر اساس حالت انتخابی */}
+                {aiSettings.mode === 'online_gemini' && (
+                  <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">کلید API جمنای (Gemini API Key)</label>
+                      <input
+                        type="password"
+                        dir="ltr"
+                        placeholder="AIzaSy..."
+                        value={aiSettings.geminiApiKey}
+                        onChange={(e) => setAiSettings({ ...aiSettings, geminiApiKey: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">مدل Gemini</label>
+                      <select
+                        value={aiSettings.geminiModel}
+                        onChange={(e) => setAiSettings({ ...aiSettings, geminiModel: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none"
+                        dir="ltr"
+                      >
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview (پیشنهادی - سریع و بدون محدودیت)</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (استاندارد)</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro (نیازمند دسترسی ویژه/Billing)</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {aiSettings.mode === 'online_openai' && (
+                  <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">آدرس سرویس (Base URL)</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={aiSettings.openaiBaseUrl}
+                        onChange={(e) => setAiSettings({ ...aiSettings, openaiBaseUrl: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1">کلید API</label>
+                        <input
+                          type="password"
+                          dir="ltr"
+                          placeholder="sk-..."
+                          value={aiSettings.openaiApiKey}
+                          onChange={(e) => setAiSettings({ ...aiSettings, openaiApiKey: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1">نام مدل (Model)</label>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={aiSettings.openaiModel}
+                          onChange={(e) => setAiSettings({ ...aiSettings, openaiModel: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {aiSettings.mode === 'offline_ollama' && (
+                  <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1">آدرس سرور محلی Ollama</label>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={aiSettings.ollamaUrl}
+                          onChange={(e) => setAiSettings({ ...aiSettings, ollamaUrl: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1">نام مدل نصب‌شده در سیستم</label>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          placeholder="qwen2.5:7b یا gemma2"
+                          value={aiSettings.ollamaModel}
+                          onChange={(e) => setAiSettings({ ...aiSettings, ollamaModel: e.target.value })}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-white outline-none"
+                        />
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-amber-900">
+                      نکته: در این حالت هیچ داده‌ای به اینترنت ارسال نمی‌شود و کل پردازش روی سخت‌افزار خودتان انجام می‌گیرد.
+                    </p>
+                  </div>
+                )}
+
+                {/* تنظیم محدوده پاسخ‌گویی به منابع آپلودی */}
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={aiSettings.strictSourceOnly}
+                    onChange={(e) => setAiSettings({ ...aiSettings, strictSourceOnly: e.target.checked })}
+                    className="w-4 h-4 mt-0.5 accent-slate-900 rounded"
+                  />
+                  <div className="text-xs">
+                    <div className="font-bold text-slate-900">پاسخ‌گویی انحصاری از روی فایل‌های آپلودشده شما</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      اگر تیک داشته باشد، هوش مصنوعی فقط مجاز است از دل فایل‌های بارگذاری‌شده شما جواب بدهد و از حدس‌های بیرونی استفاده نکند.
+                    </div>
+                  </div>
+                </label>
+
+                <div className="flex justify-end pt-2">
+                  <button
+                    onClick={() => {
+                      setShowAiSettingsModal(false);
+                      showToast('تنظیمات موتور هوش مصنوعی ذخیره شد.');
+                    }}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white"
+                  >
+                    تایید و ذخیره تنظیمات
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
